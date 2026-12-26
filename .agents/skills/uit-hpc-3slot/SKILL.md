@@ -16,7 +16,7 @@ description: >-
 - **NO 1-hour `sbatch` spacing rule:** Always check `squeue -u khanhnd` before submitting; keep total running GPU jobs ≤ 3.
 - **No heavy compute or downloads on login node:** Always run inside `sbatch`.
 - **Separate Conda environment:** Activate `/datastore/khanhnd/miniconda3/envs/qwen35_env`. **NEVER** use the `ribmapx` env and **NEVER** modify or upgrade the shared `vixray_env`.
-- **Canonical Output & Logging Spec:** Always follow [docs/HPC_OUTPUT_AND_LOGGING_SPEC.md](../../../docs/HPC_OUTPUT_AND_LOGGING_SPEC.md) — store all logs and outputs strictly under `/datastore/khanhnd/vixray/results_clinical_eval/{logs,metadata,val,test}/` (outside the Git repo; subfolders created on demand by each task, never pre-created empty). Slurm GPU jobs default to `logs/%x_%j.{out,err}`.
+- **Canonical Output & Logging Spec:** Always follow [docs/specs/HPC_OUTPUT_AND_LOGGING_SPEC.md](../../../docs/specs/HPC_OUTPUT_AND_LOGGING_SPEC.md) — store all logs and outputs strictly under `/datastore/khanhnd/vixray/results_clinical_eval/{logs,metadata,val,test}/` (outside the Git repo; subfolders created on demand by each task, never pre-created empty). Slurm GPU jobs default to `logs/%x_%j.{out,err}`.
 
 ## 2. Three-Zone Storage Safety
 

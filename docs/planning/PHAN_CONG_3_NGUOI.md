@@ -42,6 +42,6 @@ Phụ trách chuẩn hóa dữ liệu đầu vào, bộ đối kháng `Vi-RadJud
 
 | Hạng mục | Công việc cụ thể | Đầu ra |
 | :--- | :--- | :--- |
-| Chấm tay kiểm chuẩn | Mỗi người chấm độc lập 40 ca (30 ca chung + 10 ca riêng, ~50 phút) theo `docs/HUMAN_AUDIT_GUIDE.md`. | 3 file CSV chấm tay hoàn chỉnh |
+| Chấm tay kiểm chuẩn | Mỗi người chấm độc lập 40 ca (30 ca chung + 10 ca riêng, ~50 phút) theo `docs/specs/HUMAN_AUDIT_GUIDE.md`. | 3 file CSV chấm tay hoàn chỉnh |
 | Chốt đóng băng (`v2.0-frozen`) | Cùng duyệt `validation_gate_report.json` đạt chuẩn rồi mới chạy tập Test. | Phiên bản đóng băng để đánh giá Test |
-| Review chéo & Handoff | Đọc chéo số liệu/slide và cập nhật file handoff trong `docs/HANDOFF_INDEX.md`. | Bộ kết quả & báo cáo thống nhất |
+| Review chéo & Handoff | Đọc chéo số liệu/slide và cập nhật file handoff trong `docs/handoffs/HANDOFF_INDEX.md`. | Bộ kết quả & báo cáo thống nhất |

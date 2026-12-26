@@ -5,10 +5,10 @@
 ## 1. Quy Tắc Git (`main` Tuyến Tính)
 
 - Repo: `https://github.com/hoangnguyen1007/vi-clinical-eval` (nhánh `main` duy nhất theo thống nhất của nhóm).
-- Mỗi thành viên làm đúng file thuộc vai mình (xem [PHAN_CONG_3_NGUOI.md](PHAN_CONG_3_NGUOI.md)) để tránh xung đột:
+- Mỗi thành viên làm đúng file thuộc vai mình (xem [PHAN_CONG_3_NGUOI.md](../planning/PHAN_CONG_3_NGUOI.md)) để tránh xung đột:
   1. `git pull origin main`
   2. Code, chạy `py_compile`, `unittest`, `git diff --check`
-  3. Cập nhật `docs/<nguoi>_task<N>_handoff.md` và `docs/HANDOFF_INDEX.md`
+  3. Cập nhật `docs/handoffs/<nguoi>_task<N>_handoff.md` và `docs/handoffs/HANDOFF_INDEX.md` *(xem [docs/README.md](../README.md) để đặt file mới đúng thư mục)*
   4. `git add <files>`, `git commit`, `git push origin main`
 - **Tuyệt đối không commit** dữ liệu bệnh viện, `*.jsonl` dự đoán, logs (`*.out`/`.err`/`.log`), hay trọng số mô hình.
 

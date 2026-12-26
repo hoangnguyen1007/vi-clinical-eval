@@ -25,7 +25,12 @@ Bộ công cụ đánh giá lâm sàng **có trọng số nguy kịch & ngữ c�
   - `plot_report.py` — Vẽ 4 biểu đồ báo cáo 300 DPI.
 - **`jobs/clinical_eval/`** — 4 Slurm script chuẩn UIT HPC (`--account=uit --partition=normal --gres=gpu:2g.35gb:1`, `$NODE_TMP` + `trap cleanup EXIT`, hỗ trợ **3 slot GPU chạy song song**, không có luật giãn cách 1h).
 - **`tests/`** — Bộ unit test `unittest` kiểm chứng vá đủ 6 bug thật + công thức thống kê + Zero Test Leakage.
-- **`docs/`** — Kế hoạch hoàn chỉnh (`VI_CLINICAL_EVAL_PLAN_V2.md` & `.pdf`), [DATA_CONTRACTS.md](docs/DATA_CONTRACTS.md), [GIT_AND_HPC_WORKFLOW.md](docs/GIT_AND_HPC_WORKFLOW.md), [RELATED_WORK_TRACKER.md](docs/RELATED_WORK_TRACKER.md), [HUMAN_AUDIT_GUIDE.md](docs/HUMAN_AUDIT_GUIDE.md).
+- **`docs/`** — Đã phân nhóm gọn trong 5 thư mục con (xem bản đồ tại [docs/README.md](docs/README.md)):
+  - `docs/planning/` — [VI_CLINICAL_EVAL_PLAN_V2.md](docs/planning/VI_CLINICAL_EVAL_PLAN_V2.md) (`.pdf`), [PHAN_CONG_3_NGUOI.md](docs/planning/PHAN_CONG_3_NGUOI.md) (`.pdf`).
+  - `docs/specs/` — [DATA_CONTRACTS.md](docs/specs/DATA_CONTRACTS.md), [HPC_OUTPUT_AND_LOGGING_SPEC.md](docs/specs/HPC_OUTPUT_AND_LOGGING_SPEC.md), [GIT_AND_HPC_WORKFLOW.md](docs/specs/GIT_AND_HPC_WORKFLOW.md), [HUMAN_AUDIT_GUIDE.md](docs/specs/HUMAN_AUDIT_GUIDE.md).
+  - `docs/handoffs/` — [HANDOFF_INDEX.md](docs/handoffs/HANDOFF_INDEX.md), [HANDOFF_TEMPLATE.md](docs/handoffs/HANDOFF_TEMPLATE.md), [nguoi1_task1_handoff.md](docs/handoffs/nguoi1_task1_handoff.md).
+  - `docs/reports/` — [nguoi1_train_val_profile.md](docs/reports/nguoi1_train_val_profile.md), [nguoi1_clinical_cases_val.md](docs/reports/nguoi1_clinical_cases_val.md).
+  - `docs/related_work/` — [RELATED_WORK_TRACKER.md](docs/related_work/RELATED_WORK_TRACKER.md), [related_work_branch1.md](docs/related_work/related_work_branch1.md), [references_branch1.bib](docs/related_work/references_branch1.bib).
 
 ## Quickstart (60 giây trên CPU Local)
 
@@ -54,12 +59,12 @@ python -m vi_clinical_eval.viradjudge_builder score-tier1 `
   --output "results_clinical_eval\_tmp_radjudge\validation_gate_report.json"
 ```
 
-## Phân Công 3 Nhánh Git (Không Xung Đột File)
+## Phân Công 3 Vai (`main` Tuyến Tính — Xem [PHAN_CONG_3_NGUOI.md](docs/planning/PHAN_CONG_3_NGUOI.md))
 
-| Branch | Thành viên | Trụ cột | Slot GPU (HPC) |
+| Vai | Trụ cột | File chính | Slot GPU (HPC) |
 | :--- | :--- | :--- | :--- |
-| `feat/quoc-tier1` | **Quốc Nguyên** | `config/*`, `vocab_profiler`, `vn_rad_normalizer`, `tier1_extractor` | CPU-first (nhường Slot 1–2 cho Judge) |
-| `feat/hoang-tier2` | **Hoàng Nguyên** | `tier2_judge`, `translate_baseline`, `jobs/clinical_eval/run_judge_*.sh` | **Slot 1 & Slot 2** (2 Judge song song) |
-| `feat/thanh-probes` | **Thành Nguyên** | `loader`, `viradjudge_builder`, `diagnostic_probes`, `stats_meta_eval`, `plot_report`, `run_diagnostic_probes.sh` | **Slot 3** (3 Probes song song) |
+| **Người 1** | Chuẩn hóa Y khoa & Tầng 1 CPU | `config/*`, `vocab_profiler`, `vn_rad_normalizer`, `tier1_extractor`, `tier1_batch` | CPU-first (0 slot GPU) |
+| **Người 2** | Cross-Family Judge Tầng 2 & `Δ_self` | `tier2_judge`, `translate_baseline`, `jobs/clinical_eval/run_judge_*.sh` | **Slot 1 & Slot 2** (2 Judge song song) |
+| **Người 3** | Kiểm chuẩn, 3 Probes & Biểu đồ | `loader`, `viradjudge_builder`, `diagnostic_probes`, `stats_meta_eval`, `plot_report`, `run_diagnostic_probes.sh` | **Slot 3** (3 Probes song song) |
 
-Xem hướng dẫn push GitHub & chạy 3 slot GPU trên HPC tại [docs/GIT_AND_HPC_WORKFLOW.md](docs/GIT_AND_HPC_WORKFLOW.md).
+Xem hướng dẫn GitHub & UIT HPC tại [docs/specs/GIT_AND_HPC_WORKFLOW.md](docs/specs/GIT_AND_HPC_WORKFLOW.md) và quy ước môi trường/log/folder tại [docs/specs/HPC_OUTPUT_AND_LOGGING_SPEC.md](docs/specs/HPC_OUTPUT_AND_LOGGING_SPEC.md).

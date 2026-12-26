@@ -5,7 +5,7 @@
 #   bash jobs/clinical_eval/init_hpc_dirs.sh
 #   bash jobs/clinical_eval/init_hpc_dirs.sh --export-val-meta
 #
-# Spec: docs/HPC_OUTPUT_AND_LOGGING_SPEC.md
+# Spec: docs/specs/HPC_OUTPUT_AND_LOGGING_SPEC.md
 
 set -euo pipefail
 

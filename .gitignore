@@ -6,7 +6,7 @@ workspaces/
 *.png
 *.jpg
 *.jpeg
-!docs/*.png
+!docs/**/*.png
 
 # ── Evaluation outputs (keep only .gitkeep & small aggregate summaries) ──
 results_clinical_eval/*

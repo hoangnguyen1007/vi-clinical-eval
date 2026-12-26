@@ -4,7 +4,7 @@
 #   bash jobs/clinical_eval/run_tier1_all_cpu.sh val [optional_metadata_jsonl]
 #   bash jobs/clinical_eval/run_tier1_all_cpu.sh test [optional_metadata_jsonl] --allow-frozen-test
 #
-# Spec: docs/HPC_OUTPUT_AND_LOGGING_SPEC.md (runs in < 30s on CPU; 0 GPU slots needed).
+# Spec: docs/specs/HPC_OUTPUT_AND_LOGGING_SPEC.md (runs in < 30s on CPU; 0 GPU slots needed).
 
 set -euo pipefail
 
