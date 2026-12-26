@@ -152,8 +152,8 @@ def compute_judge_metrics_from_json(parsed: dict[str, Any], alpha: float = 0.5, 
         den = w_ref + w_false
         vi_crimson = max(-1.0, min(1.0, num / den)) if den > 0 else 0.0
 
-    p = len(matched) / len(pred_facts) if pred_facts else (1.0 if not ref_facts else 0.0)
-    r = len(matched) / len(ref_facts) if ref_facts else (1.0 if not pred_facts else 0.0)
+    p = min(1.0, len(matched) / len(pred_facts)) if pred_facts else (1.0 if not ref_facts else 0.0)
+    r = min(1.0, len(matched) / len(ref_facts)) if ref_facts else (1.0 if not pred_facts else 0.0)
     f1 = (2 * p * r / (p + r)) if (p + r) > 0 else 0.0
 
     sig_count = sum(

@@ -109,6 +109,26 @@ class TestTier2Judge(unittest.TestCase):
         self.assertEqual(m_pen["n_laterality_errors"], 1)
         self.assertEqual(m_pen["sig_error_count"], 2)
 
+        # Grouped pred fact (e.g., ribs 7,8,9) with 3 matched entries must clamp P/R/F1 <= 1.0
+        m_grp = compute_judge_metrics_from_json(
+            {
+                "abnormal_ref_facts": [
+                    {"fact_vi": "rib 7", "severity": "tier1_urgent"},
+                    {"fact_vi": "rib 8", "severity": "tier1_urgent"},
+                    {"fact_vi": "rib 9", "severity": "tier1_urgent"},
+                ],
+                "abnormal_pred_facts": [{"fact_vi": "ribs 7, 8, 9", "severity": "tier1_urgent"}],
+                "matched_abnormal": [
+                    {"ref_fact_vi": "rib 7", "pred_fact_vi": "ribs 7, 8, 9", "severity": "tier1_urgent"},
+                    {"ref_fact_vi": "rib 8", "pred_fact_vi": "ribs 7, 8, 9", "severity": "tier1_urgent"},
+                    {"ref_fact_vi": "rib 9", "pred_fact_vi": "ribs 7, 8, 9", "severity": "tier1_urgent"},
+                ],
+            }
+        )
+        self.assertLessEqual(m_grp["abn_fact_precision"], 1.0)
+        self.assertLessEqual(m_grp["abn_fact_recall"], 1.0)
+        self.assertLessEqual(m_grp["abn_fact_f1"], 1.0)
+
     def test_score_tier2_on_radjudge_pass_and_failures(self) -> None:
         cases = [
             {"case_id": "c1", "category": "negation_flip"},
