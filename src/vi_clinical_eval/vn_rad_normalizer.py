@@ -28,6 +28,15 @@ ORPHAN_LAT_ONLY_RE = re.compile(
     flags=re.IGNORECASE,
 )
 
+ORPHAN_RIB_CONT_RE = re.compile(
+    r"^\s*(?:và\s+)?(?:(?:cung\s+(?:trước|sau|bên)\s+)?xương\s+sườn\s+"
+    r"(?:[ivxlc]+|\d+)(?:\s*(?:,|và|đến|-)\s*(?:[ivxlc]+|\d+))*)"
+    r"(?:\s+(?:bên\s+)?(?:phải|trái|hai\s+bên))?\s*\.?\s*$",
+    flags=re.IGNORECASE,
+)
+
+_NON_ORPHAN_START_WORDS = ("gãy", "tiêu xương", "bất thường", "không", "nghi")
+
 _DEFAULT_TYPO_MAP: dict[str, Any] | None = None
 
 
@@ -72,11 +81,16 @@ def normalize_text(text: str, typo_map: dict[str, Any] | None = None) -> str:
 
 
 def is_orphan_bullet(line: str) -> bool:
-    """Detect broken continuation bullets such as '- VI.', '- 8.', '- 9 bên phải.', '- V phải.'"""
+    """Detect broken continuation bullets such as '- VI.', '- 8.', '- 9 bên phải.', '- V phải.', '- xương sườn 6.'"""
     stripped = line.strip()
     if not stripped:
         return False
-    return bool(ORPHAN_NUM_RE.match(stripped) or ORPHAN_LAT_ONLY_RE.match(stripped))
+    low = stripped.lower()
+    if ORPHAN_NUM_RE.match(stripped) or ORPHAN_LAT_ONLY_RE.match(stripped):
+        return True
+    if not low.startswith(_NON_ORPHAN_START_WORDS) and ORPHAN_RIB_CONT_RE.match(stripped):
+        return True
+    return False
 
 
 def split_and_stitch_bullets(raw_text: str, typo_map: dict[str, Any] | None = None) -> list[str]:
@@ -98,6 +112,22 @@ def split_and_stitch_bullets(raw_text: str, typo_map: dict[str, Any] | None = No
             # Merge back to parent bullet, preserving laterality at end
             parent = cleaned[-1].rstrip(".")
             cleaned[-1] = f"{parent}, {norm_ln}"
+        elif (
+            cleaned
+            and cleaned[-1].rstrip(".") == "tràn khí"
+            and norm_ln.startswith("tràn dịch")
+        ):
+            # Compound hydropneumothorax split across bullets (e.g., Val #502)
+            cleaned[-1] = f"tràn khí, {norm_ln}"
+        elif (
+            cleaned
+            and "tràn khí dưới da" in cleaned[-1]
+            and norm_ln.startswith("phần mềm thành ngực")
+            and not any(k in norm_ln for k in ("tràn khí", "vôi hóa", "dị vật"))
+        ):
+            # Continuation of subcutaneous emphysema location (e.g., Val #419)
+            parent = cleaned[-1].rstrip(".")
+            cleaned[-1] = f"{parent}, {norm_ln}"
         else:
             cleaned.append(norm_ln)
     return cleaned
@@ -115,6 +145,17 @@ def expand_shared_subject_plus(line: str) -> list[str]:
           ['dày thành phế quản rải rác hai phổi', 'dày tổ chức kẽ rải rác hai phổi']
     """
     s = line.strip().rstrip(".")
+    # Expand compound hydropneumothorax ("tràn khí, tràn dịch màng phổi phải" / "tràn dịch - tràn khí")
+    m_hp = re.match(
+        r"^(.*?)(tràn\s+(?:khí|dịch))\s*(?:,|-)\s*(tràn\s+(?:khí|dịch))(\s+màng\s+phổi(?:\s+(?:phải|trái|hai\s+bên))?)?(.*)$",
+        s,
+        flags=re.IGNORECASE,
+    )
+    if m_hp and m_hp.group(2).lower() != m_hp.group(3).lower():
+        prefix, p1, p2, mp_tail, suffix = m_hp.groups()
+        tail = mp_tail or ""
+        return [f"{prefix}{p1}{tail}".strip(), f"{p2}{tail}{suffix}".strip()]
+
     if " + " not in s and " / " not in s:
         return [s] if s else []
 

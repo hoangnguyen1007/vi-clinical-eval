@@ -2,16 +2,18 @@
 
 Mỗi thành viên phụ trách **đúng 1 nhánh tài liệu cốt lõi (~5–7 bài)** để phục vụ cả slide phản biện lẫn **Section 2 (Related Work)** của bài báo sau này.
 
-## Nhánh 1 — Quốc Nguyên (*Clinical Ontology, Entity Metrics & Y khoa Việt Nam*)
+## Nhánh 1 — Người 1 (*Clinical Ontology, Entity Metrics & Y khoa Việt Nam*)
+
+> Bản tổng hợp đầy đủ & BibTeX đã xác minh DOI: [related_work_branch1.md](related_work_branch1.md) · [references_branch1.bib](references_branch1.bib) (`8/8` entries valid, `0` errors, `0` warnings).
 
 | Paper | Venue / Năm | Trạng thái | Điểm cốt lõi & Liên hệ `Vi-Clinical-Eval v2.0` |
 | :--- | :--- | :-: | :--- |
-| **CheXbert** (Smit et al.) | EMNLP 2020 | `[ ]` | Chuẩn 14 nhãn X-quang tiếng Anh; tiền đề cho `Abnormal Entity F1` |
-| **RadGraph-XL** (Delbrouck et al.) | ACL 2024 | `[ ]` | Đồ thị thực thể–quan hệ X-quang |
-| **RaTEScore** (Zhao et al.) | EMNLP 2024 | `[ ]` | Entity-aware + synonym + negation-aware |
-| **SRR-BERT** (Delbrouck et al.) | ACL 2025 | `[ ]` | 55 nhãn phân cấp → động lực mở rộng 18 → **26 thực thể** |
-| **VinDr-CXR** (Nguyen et al.) | Sci. Data 2022 | `[ ]` | 22 local + 6 global labels BV Việt Nam → bảng ánh xạ ontology |
-| **ViHealthBERT** (Minh et al.) | LREC 2022 | `[ ]` | Backbone y khoa tiếng Việt cho **`Vi-RadRM`** ở Track 2 |
+| **CheXbert** (Smit et al.) | EMNLP 2020 | `[x]` | Chuẩn 14 nhãn X-quang tiếng Anh (từ `CheXpert` AAAI 2019); tiền đề cho `Abnormal Entity F1` |
+| **RadGraph-XL** (Delbrouck et al.) | Findings ACL 2024 | `[x]` | Đồ thị thực thể–quan hệ X-quang/CT/MR (`>410k` nhãn chuyên gia) |
+| **RaTEScore** (Zhao et al.) | EMNLP 2024 | `[x]` | Entity-aware (`RaTE-NER`) + synonym-robust + negation-sensitive |
+| **SRR-BERT** (Delbrouck et al.) | ACL 2025 | `[x]` | 55 nhãn phân cấp → động lực mở rộng 18 → **26 thực thể** |
+| **VinDr-CXR** (Nguyen et al.) | Sci. Data 2022 | `[x]` | 22 local + 6 global labels BV Việt Nam → bảng ánh xạ ontology |
+| **ViHealthBERT** (Minh et al.) | LREC 2022 | `[x]` | Backbone y khoa tiếng Việt cho **`Vi-RadRM`** ở Track 2 |
 | **ViX-Ray** (Nguyen et al.) | LREC 2026 | `[x]` | Bộ 5.400 ảnh BV175; chỉ ra 2 lỗ hổng Table 5 & Table 13 |
 
 ## Nhánh 2 — Hoàng Nguyên (*LLM-as-a-Judge, Severity Weighting, Bias & Đa ngôn ngữ*)

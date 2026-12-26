@@ -96,8 +96,125 @@ class TestNormalizerAndTier1(unittest.TestCase):
         self.assertEqual(len(cases), 160)
         report = score_tier1_on_radjudge(cases, extractor=self.ext)
         self.assertTrue(report["gate_pass"], msg=f"Vi-RadJudge failures: {report['failures'][:5]}")
+        self.assertEqual(report["overall_accuracy"], 1.0, msg=f"Vi-RadJudge failures: {report['failures']}")
+        self.assertEqual(report["min_category_accuracy"], 1.0)
         self.assertEqual(report["severity_monotonicity"], 1.0)
-        self.assertGreaterEqual(report["paraphrase_invariance"], 0.95)
+        self.assertEqual(report["paraphrase_invariance"], 1.0)
+
+    def test_fraction_1_3_and_html_gt_preserved(self) -> None:
+        self.assertIn("1/3 giữa xương đòn phải", normalize_text("Gãy 1/3 giữa xương đòn phải."))
+        self.assertIn("iii đến vi", normalize_text("Gãy cung xương sườn III-&gt;VI bên phải."))
+        f_frac = self.ext.extract("Gãy 1/3 giữa xương đòn phải.")
+        self.assertTrue(any(f.entity_id == "acute_fracture" and f.laterality == "right" for f in f_frac))
+
+    def test_digit_two_bilateral_without_breaking_rib_numbers(self) -> None:
+        self.assertIn("hai bên", normalize_text("Tổn thương vùng đỉnh phổi 2 bên."))
+        self.assertIn("hai phổi", normalize_text("Mờ nốt đám rải rác 2 phổi."))
+        rib = normalize_text("Gãy cung sau xương sườn 1, 2 bên trái.")
+        self.assertIn("1, 2 bên trái", rib)
+        self.assertNotIn("1, hai bên", rib)
+
+    def test_hydropneumothorax_and_rib_orphan_stitching(self) -> None:
+        val502 = (
+            "- Hình ảnh mờ không đều phổi phải.\n"
+            "- Tràn khí.\n- tràn dịch màng phổi phải.\n"
+            "- Gãy xương sườn từ II- V bên phải."
+        )
+        f502 = {f.entity_id: f for f in self.ext.extract(val502)}
+        self.assertIn("pneumothorax", f502)
+        self.assertEqual(f502["pneumothorax"].laterality, "right")
+        self.assertIn("pleural_effusion", f502)
+        self.assertEqual(f502["pleural_effusion"].laterality, "right")
+
+        val303 = (
+            "- Gãy cũ xương sườn từ 3 - 9 bên phải.\n"
+            "- xương sườn 6.\n- 7.\n- 9 bên trái."
+        )
+        f303 = {f.entity_id: f for f in self.ext.extract(val303)}
+        self.assertIn("healed_fracture", f303)
+        self.assertEqual(f303["healed_fracture"].laterality, "bilateral")
+
+    def test_view_ap_activates_supine_weight_rule(self) -> None:
+        cm_pa = self.ext.extract("Bóng mờ tim to.", view="PA")[0]
+        cm_ap = self.ext.extract("Bóng mờ tim to.", view="AP")[0]
+        self.assertEqual(cm_pa.weight, 0.5)
+        self.assertEqual(cm_ap.weight, 0.25)
+        self.assertTrue(cm_ap.supine_pose)
+
+        mw_pa = self.ext.extract("Rộng cung tĩnh mạch chủ.", view="PA")[0]
+        mw_ap = self.ext.extract("Rộng cung tĩnh mạch chủ.", view="AP")[0]
+        self.assertEqual(mw_pa.weight, 1.0)
+        self.assertEqual(mw_ap.weight, 0.5)
+
+    def test_diffuse_vs_lateralized_ler_unbiased(self) -> None:
+        # Diffuse entity: omitting 'hai phổi' in Impression MUST NOT trigger LER
+        res_diff = self.ext.score_pair("Tổn thương phổi kẽ hai phổi.", "Tổn thương phổi kẽ.")
+        self.assertEqual(res_diff["laterality_errors"], [])
+        self.assertEqual(res_diff["vi_crimson"], 1.0)
+
+        # Focal lateralized entity: right vs left MUST trigger LER
+        res_focal = self.ext.score_pair("Tràn dịch màng phổi phải.", "Tràn dịch màng phổi trái.")
+        self.assertEqual(len(res_focal["laterality_errors"]), 1)
+        self.assertEqual(res_focal["laterality_errors"][0]["entity_id"], "pleural_effusion")
+
+    def test_heart_failure_and_emphysema_fics_entailment(self) -> None:
+        fics_hf = self.ext.score_fics(
+            "Phổi hai bên kém sáng mờ kính rải rác rốn phổi hai bên tăng đậm rộng. Bóng mờ tim to các cung tim rộng.",
+            "Hình ảnh nghĩ nhiều đến suy tim. Tổn thương phổi kẽ.",
+        )
+        self.assertEqual(fics_hf["n_contra"], 0)
+        self.assertEqual(fics_hf["n_unsupported"], 0)
+        self.assertEqual(fics_hf["fics_v2"], 1.0)
+
+        fics_emp = self.ext.score_fics(
+            "Phổi hai bên quá sáng hai đáy, mờ kính rải rác, mờ dạng dải đáy phổi phải. Bờ vòm hoành hai bên thấp, hai góc sườn hoành nhọn.",
+            "Hình ảnh nghĩ nhiều đến khí phế thũng. mờ dạng dải đáy phổi phải.",
+        )
+        self.assertEqual(fics_emp["n_contra"], 0)
+        self.assertEqual(fics_emp["n_unsupported"], 0)
+
+    def test_rare_cutoffs_and_per_sample_contract(self) -> None:
+        from vi_clinical_eval.contracts import UnifiedRecord
+
+        recs = [
+            UnifiedRecord(
+                sample_idx=0, model="m", stage=2, split="val", view="PA",
+                ref_impressions="Tràn khí màng phổi phải.",
+                gen_impressions="Bóng mờ tim to.",
+            ),
+            UnifiedRecord(
+                sample_idx=1, model="m", stage=2, split="val", view="AP",
+                ref_impressions="Tổn thương phổi kẽ.",
+                gen_impressions="Tổn thương phổi kẽ.",
+            ),
+        ]
+        metrics, per_s = self.ext.evaluate_records(recs, field="impressions")
+        self.assertIsNotNone(metrics["rare_macro_recall_2pct"])
+        self.assertIn("ler_denom", metrics)
+        self.assertIn("explicit_normal_ref_count", metrics)
+        self.assertIn("ref_entities", per_s[0])
+        self.assertIn("pred_entities", per_s[0])
+
+    def test_loader_accepts_capitalized_ages_metadata(self) -> None:
+        import json, tempfile
+        from pathlib import Path
+        from vi_clinical_eval.loader import convert_predictions
+
+        with tempfile.TemporaryDirectory() as td:
+            p_pred = Path(td) / "pred.jsonl"
+            p_meta = Path(td) / "meta.jsonl"
+            p_pred.write_text(
+                json.dumps({"sample_idx": 0, "references": {"impressions": "Bóng tim to."}, "generated": {"impressions": "Bóng tim to."}}) + "\n",
+                encoding="utf-8",
+            )
+            p_meta.write_text(
+                json.dumps({"sample_idx": 0, "Ages": "74", "sex": "Nam", "view": "AP"}) + "\n",
+                encoding="utf-8",
+            )
+            recs = convert_predictions(p_pred, model="qwen35_4b", stage=2, split="val", metadata_path=p_meta)
+            self.assertEqual(recs[0].age, 74)
+            self.assertEqual(recs[0].view, "AP")
+            self.assertEqual(recs[0].sex, "nam")
 
 
 if __name__ == "__main__":

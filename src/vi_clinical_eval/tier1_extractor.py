@@ -188,14 +188,36 @@ class Tier1Extractor:
 
         return "positive"
 
-    def extract(self, raw_text: str, age: int | None = None, sex: str | None = None) -> list[ExtractedFinding]:
+    def _is_laterality_mismatch(self, entity_id: str, ref_lat: str, pred_lat: str) -> bool:
+        """Apply principled laterality matching based on entity laterality_scope.
+
+        - 'none': never mismatches (e.g., normal_exam).
+        - 'diffuse_or_midline': only mismatches on explicit contralateral conflict (left <-> right).
+          Prevents penalizing diffuse entities (e.g., interstitial_lesion) when an Impression omits
+          redundant 'hai phổi' while still catching true side reversals.
+        - 'lateralized': strict match when ref_lat != 'none'.
+        """
+        scope = self.entity_meta[entity_id].get("laterality_scope", "lateralized")
+        if scope == "none":
+            return False
+        if scope == "diffuse_or_midline":
+            return {ref_lat, pred_lat} == {"left", "right"}
+        return ref_lat != "none" and pred_lat != ref_lat
+
+    def extract(
+        self,
+        raw_text: str,
+        age: int | None = None,
+        sex: str | None = None,
+        view: str | None = None,
+    ) -> list[ExtractedFinding]:
         """Extract normalized 4-tuple clinical findings from a Vietnamese radiology report."""
         del sex  # reserved for future sex-conditioned rules
         if not raw_text:
             return []
 
         norm_full = normalize_text(raw_text, self.typo_map)
-        supine_pose = any(c in norm_full for c in self._supine_cues)
+        supine_pose = (str(view or "").strip().upper() == "AP") or any(c in norm_full for c in self._supine_cues)
 
         bullets = split_and_stitch_bullets(raw_text, self.typo_map)
         clauses: list[str] = []
@@ -228,8 +250,12 @@ class Tier1Extractor:
 
                 # Skip bare structural mention if purely normal template (e.g. "bờ vòm hoành hai bên đều")
                 polarity = self._detect_polarity(eid, span_txt, left_ctx, f"{left_ctx}{span_txt}{right_ctx}")
-                # Guard: bare "góc sườn hoành" without "tù" or "nhọn" is non-actionable
-                if eid == "cpa_blunting" and polarity == "positive" and "tù" not in span_txt and "tù" not in right_ctx[:15]:
+                # Guard: bare "góc sườn hoành" without "tù"/"mờ"/"vuông" or "nhọn" is non-actionable
+                if (
+                    eid == "cpa_blunting"
+                    and polarity == "positive"
+                    and not any(k in span_txt or k in right_ctx[:20] for k in ("tù", "mờ", "vuông"))
+                ):
                     continue
                 if eid == "diaphragm_elevation" and polarity == "positive" and "cao" not in span_txt and "cao" not in right_ctx[:20]:
                     continue
@@ -282,10 +308,11 @@ class Tier1Extractor:
         pred_text: str,
         age: int | None = None,
         sex: str | None = None,
+        view: str | None = None,
     ) -> dict[str, Any]:
         """Compute Vi-CRIMSON and fine-grained error breakdown for a single Ref/Pred pair."""
-        ref_all = self.extract(ref_text, age=age, sex=sex)
-        pred_all = self.extract(pred_text, age=age, sex=sex)
+        ref_all = self.extract(ref_text, age=age, sex=sex, view=view)
+        pred_all = self.extract(pred_text, age=age, sex=sex, view=view)
 
         ref_map = {f.entity_id: f for f in ref_all if f.entity_id != "normal_exam"}
         pred_map = {f.entity_id: f for f in pred_all if f.entity_id != "normal_exam"}
@@ -313,7 +340,7 @@ class Tier1Extractor:
                 unc_match += 1
 
             lat_bad = False
-            if rf.laterality != "none" and pf.laterality != rf.laterality:
+            if self._is_laterality_mismatch(eid, rf.laterality, pf.laterality):
                 lat_bad = True
                 lat_errors.append({"entity_id": eid, "ref_lat": rf.laterality, "pred_lat": pf.laterality, "weight": rf.weight})
 
@@ -363,14 +390,20 @@ class Tier1Extractor:
             "normal_correct": (len(ref_abn) == 0 and len(hallucinated) == 0),
         }
 
-    def score_fics(self, findings_text: str | None, impressions_text: str | None, age: int | None = None) -> dict[str, Any]:
+    def score_fics(
+        self,
+        findings_text: str | None,
+        impressions_text: str | None,
+        age: int | None = None,
+        view: str | None = None,
+    ) -> dict[str, Any]:
         """Compute FICS v2.0 (Contradiction + Unsupported w/ Entailment Graph + Critical Synthesis Omission)."""
         if not findings_text or not impressions_text:
             return {"applicable": False}
 
         f_norm = normalize_text(findings_text, self.typo_map)
-        t1_all = self.extract(findings_text, age=age)
-        t2_all = self.extract(impressions_text, age=age)
+        t1_all = self.extract(findings_text, age=age, view=view)
+        t2_all = self.extract(impressions_text, age=age, view=view)
 
         t1_map = {f.entity_id: f for f in t1_all if f.entity_id != "normal_exam"}
         t2_abn = {f.entity_id: f for f in t2_all if f.entity_id != "normal_exam" and f.polarity in ACTIVE_POLARITIES}
@@ -396,7 +429,11 @@ class Tier1Extractor:
             if t1f is not None:
                 if t1f.polarity == "negative":
                     contra += 1
-                elif t1f.laterality != "none" and t2f.laterality != "none" and t1f.laterality != t2f.laterality:
+                elif (
+                    t1f.laterality != "none"
+                    and t2f.laterality != "none"
+                    and self._is_laterality_mismatch(eid, t1f.laterality, t2f.laterality)
+                ):
                     contra += 1
                 continue
             # Not directly in Turn 1: check entailment graph
@@ -459,7 +496,19 @@ class Tier1Extractor:
         neg_flip_tot = shared_neg_tot = 0
         lat_err_tot = lat_den_tot = 0
         unc_match_tot = unc_tot = 0
-        normal_ref_tot = normal_ok_tot = 0
+        normal_ref_tot = explicit_normal_ref_tot = normal_ok_tot = 0
+
+        # Auto-load Train-locked rare cutoffs when not explicitly overridden
+        if rare_5pct is None:
+            if any("is_rare_5pct" in e for e in self.schema["entities"]):
+                rare_5pct = {e["id"] for e in self.schema["entities"] if e.get("is_rare_5pct")}
+            else:
+                rare_5pct = {
+                    e["id"] for e in self.schema["entities"]
+                    if e.get("frequency_bucket") == "rare" and e["id"] != "normal_exam"
+                }
+        if rare_2pct is None and any("is_rare_2pct" in e for e in self.schema["entities"]):
+            rare_2pct = {e["id"] for e in self.schema["entities"] if e.get("is_rare_2pct")}
 
         fics_vals: list[float] = []
         fics_contra = fics_unsup = fics_t2 = fics_co = fics_ct1 = 0
@@ -471,7 +520,7 @@ class Tier1Extractor:
             ref_txt = (rec.ref_impressions if target == "impressions" else rec.ref_findings) or ""
             pred_txt = (rec.gen_impressions if target == "impressions" else rec.gen_findings) or ""
 
-            res = self.score_pair(ref_txt, pred_txt, age=rec.age, sex=rec.sex)
+            res = self.score_pair(ref_txt, pred_txt, age=rec.age, sex=rec.sex, view=rec.view)
             vc_scores.append(res["vi_crimson"])
             pred_strings[pred_txt.strip()] += 1
 
@@ -481,6 +530,7 @@ class Tier1Extractor:
             pred_abn_map = {
                 f["entity_id"]: f for f in res["pred_entities"] if f["entity_id"] != "normal_exam" and f["polarity"] in ACTIVE_POLARITIES
             }
+            has_explicit_normal_ref = any(f["entity_id"] == "normal_exam" for f in res["ref_entities"])
 
             for eid in ref_abn_map:
                 ref_dist[eid] += 1
@@ -491,7 +541,7 @@ class Tier1Extractor:
                 in_r, in_p = eid in ref_abn_map, eid in pred_abn_map
                 if in_r and in_p:
                     tp_ent[eid] += 1
-                    if ref_abn_map[eid]["laterality"] == pred_abn_map[eid]["laterality"]:
+                    if not self._is_laterality_mismatch(eid, ref_abn_map[eid]["laterality"], pred_abn_map[eid]["laterality"]):
                         tp_strict += 1
                     else:
                         fp_strict += 1
@@ -506,19 +556,33 @@ class Tier1Extractor:
             neg_flip_tot += len(res["negation_flips"])
             shared_neg_tot += res["shared_neg_den"]
             for eid, rf in ref_abn_map.items():
-                if eid in pred_abn_map and rf["laterality"] != "none":
-                    lat_den_tot += 1
-                    if pred_abn_map[eid]["laterality"] != rf["laterality"]:
-                        lat_err_tot += 1
+                if eid in pred_abn_map:
+                    pf = pred_abn_map[eid]
+                    scope = self.entity_meta[eid].get("laterality_scope", "lateralized")
+                    in_ler_den = (scope == "lateralized" and rf["laterality"] != "none") or (
+                        scope == "diffuse_or_midline"
+                        and rf["laterality"] in ("left", "right")
+                        and pf["laterality"] in ("left", "right")
+                    )
+                    if in_ler_den:
+                        lat_den_tot += 1
+                        if self._is_laterality_mismatch(eid, rf["laterality"], pf["laterality"]):
+                            lat_err_tot += 1
 
             unc_match_tot += res["unc_match"]
             unc_tot += res["unc_total"]
             if res["is_normal_ref"]:
                 normal_ref_tot += 1
+                if has_explicit_normal_ref:
+                    explicit_normal_ref_tot += 1
                 if res["normal_correct"]:
                     normal_ok_tot += 1
 
-            fics = self.score_fics(rec.gen_findings, rec.gen_impressions, age=rec.age) if rec.stage == 3 else {"applicable": False}
+            fics = (
+                self.score_fics(rec.gen_findings, rec.gen_impressions, age=rec.age, view=rec.view)
+                if rec.stage == 3
+                else {"applicable": False}
+            )
             if fics["applicable"]:
                 fics_vals.append(fics["fics_v2"])
                 fics_contra += fics["n_contra"]
@@ -539,6 +603,8 @@ class Tier1Extractor:
                     "laterality_errors": res["laterality_errors"],
                     "attr_errors": res["attr_errors"],
                     "fics_details": fics,
+                    "ref_entities": res["ref_entities"],
+                    "pred_entities": res["pred_entities"],
                 }
             )
 
@@ -594,6 +660,7 @@ class Tier1Extractor:
             "rare_macro_recall_2pct": round(_safe_div(sum(r2_recs), len(r2_recs)), 4) if r2_recs else None,
             "normal_specificity": round(_safe_div(normal_ok_tot, normal_ref_tot, 1.0), 4),
             "normal_ref_count": normal_ref_tot,
+            "explicit_normal_ref_count": explicit_normal_ref_tot,
             "abn_precision_micro": round(micro_p, 4),
             "abn_recall_micro": round(micro_r, 4),
             "abn_f1_micro": round(micro_f1, 4),
@@ -601,6 +668,7 @@ class Tier1Extractor:
             "abn_f1_strict_lat_micro": round(strict_f1, 4),
             "ner": round(_safe_div(neg_flip_tot, shared_neg_tot), 4),
             "ler": round(_safe_div(lat_err_tot, lat_den_tot), 4),
+            "ler_denom": lat_den_tot,
             "uncertainty_alignment": round(_safe_div(unc_match_tot, unc_tot, 1.0), 4),
             "pcr": round(_safe_div(len(set(pred_dist) & set(ref_dist)), len(ref_dist)), 4),
             "unique_count": len(pred_strings),

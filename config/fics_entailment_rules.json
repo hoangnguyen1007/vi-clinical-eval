@@ -1,20 +1,20 @@
 {
-  "version": "2.0.0-draft",
+  "version": "2.0.0-rc1",
   "note": "Clinical entailment rules Findings -> Impression for FICS v2.0 (avoid penalizing valid clinical synthesis).",
   "rules": [
     {
       "id": "E01",
-      "description": "Kém sáng / mờ kính / rốn phổi tăng đậm / dày tổ chức kẽ => tổn thương phổi kẽ",
+      "description": "Kém sáng / mờ kính / rốn phổi tăng đậm / dày tổ chức kẽ / phế nang rải rác => tổn thương phổi kẽ",
       "findings_any_entities": ["interstitial_lesion"],
-      "findings_any_cues": ["kém sáng", "mờ kính", "rốn phổi tăng đậm", "dày tổ chức kẽ", "dày kẽ"],
+      "findings_any_cues": ["kém sáng", "mờ kính", "kính mờ", "rốn phổi tăng đậm", "rốn phổi hai bên tăng đậm", "dày tổ chức kẽ", "dày kẽ", "mờ nhẹ phổi kẽ", "phế nang rải rác"],
       "entails_impression": ["interstitial_lesion"],
       "preserve_laterality": false
     },
     {
       "id": "E02",
-      "description": "Tù góc sườn hoành (bên X) => tràn dịch màng phổi hoặc tù góc sườn hoành (bên X)",
+      "description": "Tù/mờ/vuông góc sườn hoành hoặc mờ đáy phổi (bên X) => tràn dịch màng phổi hoặc tù góc sườn hoành (bên X)",
       "findings_any_entities": ["cpa_blunting"],
-      "findings_any_cues": ["tù góc sườn hoành", "mờ tù góc sườn hoành"],
+      "findings_any_cues": ["tù góc sườn hoành", "mờ tù góc sườn hoành", "mờ góc sườn hoành", "góc sườn hoành trái mờ", "góc sườn hoành phải mờ", "mờ đồng nhất đáy phổi", "mờ đều đáy phổi", "góc sườn hoành trái vuông", "góc sườn hoành phải vuông"],
       "entails_impression": ["pleural_effusion", "cpa_blunting"],
       "preserve_laterality": true
     },
@@ -28,25 +28,25 @@
     },
     {
       "id": "E04",
-      "description": "Phổi quá sáng / vòm hoành thấp dẹt => khí phế thũng",
+      "description": "Phổi quá sáng / vòm hoành thấp dẹt / hình tim treo / giãn phế nang => khí phế thũng",
       "findings_any_entities": ["emphysema"],
-      "findings_any_cues": ["phổi quá sáng", "vòm hoành thấp", "vòm hoành dẹt", "khoang liên sườn giãn"],
+      "findings_any_cues": ["phổi quá sáng", "phổi hai bên quá sáng", "bờ vòm hoành hai bên thấp", "vòm hoành hai bên thấp", "vòm hoành thấp", "vòm hoành dẹt", "khoang liên sườn giãn", "hình tim treo", "giãn phế nang"],
       "entails_impression": ["emphysema"],
       "preserve_laterality": false
     },
     {
       "id": "E05",
-      "description": "Đám mờ đông đặc / thâm nhiễm / mờ không đều => đông đặc / viêm phổi",
+      "description": "Đám mờ đông đặc / thâm nhiễm / mờ không đều / mờ đáy phổi => đông đặc / viêm phổi",
       "findings_any_entities": ["consolidation_pneumonia"],
-      "findings_any_cues": ["đám mờ đông đặc", "đông đặc", "thâm nhiễm", "mờ không đều"],
+      "findings_any_cues": ["đám mờ đông đặc", "đông đặc", "thâm nhiễm", "mờ thâm nhiễm", "mờ không đều", "đám mờ", "mờ đám", "mờ nốt đám", "mờ đáy phổi", "mờ đồng nhất", "mờ tương đối đồng nhất", "mờ toàn bộ phổi"],
       "entails_impression": ["consolidation_pneumonia"],
       "preserve_laterality": true
     },
     {
       "id": "E06",
-      "description": "Chỉ số tim ngực > 0.5 / bóng mờ tim rộng => bóng tim to",
+      "description": "Chỉ số tim ngực > 0.5 / bóng mờ tim rộng / bè ngang / dày giãn => bóng tim to / suy tim",
       "findings_any_entities": ["cardiomegaly"],
-      "findings_any_cues": ["chỉ số tim ngực", "bóng mờ tim rộng", "bóng tim to", "bóng mờ tim to"],
+      "findings_any_cues": ["chỉ số tim ngực", "bóng mờ tim rộng", "bóng tim to", "bóng mờ tim to", "bóng mờ tim bè ngang", "dày giãn", "giãn thất trái", "suy tim"],
       "entails_impression": ["cardiomegaly"],
       "preserve_laterality": false
     },
@@ -60,9 +60,9 @@
     },
     {
       "id": "E08",
-      "description": "Bờ vòm hoành lên cao / giảm thể tích phổi => xẹp phổi hoặc nâng cao vòm hoành",
-      "findings_any_entities": ["diaphragm_elevation", "atelectasis"],
-      "findings_any_cues": ["vòm hoành lên cao", "giảm thể tích phổi", "xẹp phổi"],
+      "description": "Bờ vòm hoành lên cao / giảm thể tích / mờ dạng dải / hẹp khoang liên sườn / khí quản lệch => xẹp phổi hoặc nâng cao vòm hoành",
+      "findings_any_entities": ["diaphragm_elevation", "atelectasis", "linear_band_opacity"],
+      "findings_any_cues": ["vòm hoành lên cao", "giảm thể tích phổi", "kém thể tích", "xẹp phổi", "mờ dạng dải", "hẹp các khoang liên sườn", "khí quản lệch", "mờ toàn bộ phổi"],
       "entails_impression": ["atelectasis", "diaphragm_elevation"],
       "preserve_laterality": true
     },
@@ -70,7 +70,7 @@
       "id": "E09",
       "description": "Mảng vôi thành quai / vôi hóa cung ĐMC => vôi hóa quai động mạch chủ",
       "findings_any_entities": ["aortic_calcification"],
-      "findings_any_cues": ["vôi hóa thành quai", "vôi hóa cung đmc", "vôi hóa quai"],
+      "findings_any_cues": ["vôi hóa thành quai", "vôi hóa cung đmc", "vôi hóa quai", "mảng vôi thành quai"],
       "entails_impression": ["aortic_calcification"],
       "preserve_laterality": false
     },
@@ -96,6 +96,14 @@
       "findings_any_entities": ["acute_fracture"],
       "findings_any_cues": ["gãy cung", "gãy xương sườn", "gãy xương đòn"],
       "entails_impression": ["acute_fracture"],
+      "preserve_laterality": true
+    },
+    {
+      "id": "E13",
+      "description": "Mờ đồng nhất ngoại vi / góc sườn hoành vuông / mờ vùng đỉnh phổi => phân biệt dày màng phổi & tràn dịch khu trú",
+      "findings_any_entities": ["cpa_blunting"],
+      "findings_any_cues": ["mờ đồng nhất ngoại vi", "góc sườn hoành trái vuông", "góc sườn hoành phải vuông", "mờ vùng đỉnh phổi"],
+      "entails_impression": ["pleural_thickening", "pleural_effusion"],
       "preserve_laterality": true
     }
   ]

@@ -1,6 +1,6 @@
 {
-  "schema_version": "2.0.0-draft",
-  "note": "Provisional frequency_bucket values — re-profile on full Train (4,320) via vocab_profiler.py before v2.0-frozen.",
+  "schema_version": "2.0.0-rc1",
+  "note": "Prevalence buckets locked strictly from ViX-Ray Train split (n=4,320 Impressions) via vocab_profiler.py — Zero Val/Test Leakage.",
   "severity_weights": {
     "tier1_urgent": 1.0,
     "tier2_actionable": 0.5,
@@ -16,6 +16,7 @@
     "không đồng nhất",
     "không rõ ranh giới",
     "không sắc nét",
+    "không rõ nét",
     "không còn rõ"
   ],
   "negation_cues": [
@@ -117,7 +118,12 @@
   "shared_subject_plus_rules": [
     {
       "subject_pattern": "(quai\\s+động\\s+mạch\\s+chủ)",
-      "modifier_only": ["vôi hóa", "vồng", "giãn", "phồng"]
+      "modifier_only": [
+        "vôi hóa",
+        "vồng",
+        "giãn",
+        "phồng"
+      ]
     },
     {
       "subject_pattern": "(dày\\s+thành\\s+phế\\s+quản|dày\\s+giãn\\s+phế\\s+quản)",
@@ -135,9 +141,27 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Pneumothorax", "chexpert": "Pneumothorax", "radlex": "RID5352" },
-      "synonyms": ["tràn khí màng phổi", "tràn khí khoang màng phổi", "liềm khí khoang màng phổi", "liềm khí màng phổi"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Pneumothorax",
+        "chexpert": "Pneumothorax",
+        "radlex": "RID5352"
+      },
+      "synonyms": [
+        "tràn khí màng phổi",
+        "tràn ít khí màng phổi",
+        "tràn khí lượng ít màng phổi",
+        "tràn khí khoang màng phổi",
+        "ít khí màng phổi",
+        "liềm khí khoang màng phổi",
+        "liềm khí màng phổi",
+        "liềm khí"
+      ],
+      "context_rules": [],
+      "train_doc_count": 12,
+      "train_prevalence_pct": 0.28,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "atelectasis",
@@ -145,9 +169,31 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Atelectasis", "chexpert": "Atelectasis", "radlex": "RID28493" },
-      "synonyms": ["xẹp phổi", "xẹp thùy phổi", "xẹp phổi thụ động", "giảm thể tích phổi"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Atelectasis",
+        "chexpert": "Atelectasis",
+        "radlex": "RID28493"
+      },
+      "synonyms": [
+        "xẹp phổi dạng dải",
+        "đám xẹp phổi",
+        "xẹp gần hoàn toàn phổi",
+        "xẹp thùy phổi",
+        "xẹp phổi thụ động",
+        "xẹp phổi",
+        "giảm thể tích phổi",
+        "phổi trái giảm thể tích",
+        "phổi phải giảm thể tích",
+        "phổi trái kém thể tích",
+        "phổi phải kém thể tích",
+        "kém thể tích"
+      ],
+      "context_rules": [],
+      "train_doc_count": 15,
+      "train_prevalence_pct": 0.35,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "subcutaneous_emphysema",
@@ -155,9 +201,26 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": null, "radlex": "RID38748" },
-      "synonyms": ["tràn khí dưới da", "tràn khí phần mềm nền cổ", "tràn khí phần mềm thành ngực"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": null,
+        "radlex": "RID38748"
+      },
+      "synonyms": [
+        "tràn khí dưới da nền cổ",
+        "tràn khí dưới da thành ngực",
+        "tràn khí dưới da",
+        "ít khí dưới da",
+        "tràn khí phần mềm nền cổ",
+        "tràn khí phần mềm thành ngực",
+        "tràn khí trung thất"
+      ],
+      "context_rules": [],
+      "train_doc_count": 8,
+      "train_prevalence_pct": 0.19,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "malpositioned_device",
@@ -165,9 +228,28 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": "Support Devices", "radlex": "RID28749" },
-      "synonyms": ["đầu ống nội khí quản hướng sang phế quản gốc phải", "đầu ống nội khí quản hướng sang phế quản gốc trái", "ống nội khí quản đặt sâu", "ống nội khí quản lạc", "sonde đặt lệch"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": "Support Devices",
+        "radlex": "RID28749"
+      },
+      "synonyms": [
+        "đầu ống nội khí quản hướng sang phế quản gốc phải",
+        "đầu ống nội khí quản hướng sang phế quản gốc trái",
+        "đầu ống nội khí quản sâu trong phế quản gốc phải",
+        "đầu ống nội khí quản sâu trong phế quản gốc trái",
+        "ống nội khí quản hướng sang phế quản gốc",
+        "đầu ống nội khí quản sâu",
+        "ống nội khí quản đặt sâu",
+        "ống nội khí quản lạc",
+        "sonde đặt lệch"
+      ],
+      "context_rules": [],
+      "train_doc_count": 1,
+      "train_prevalence_pct": 0.02,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "consolidation_pneumonia",
@@ -175,9 +257,54 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "medium",
-      "mapping": { "vindr_cxr": "Consolidation", "chexpert": "Pneumonia", "radlex": "RID43255" },
-      "synonyms": ["đám mờ đông đặc", "đông đặc nhu mô", "đông đặc phổi", "đông đặc", "thâm nhiễm nhu mô phổi", "thâm nhiễm", "viêm phổi", "đám mờ không đều", "mờ không đều", "đám mờ vị trí", "theo dõi viêm phổi", "theo dõi viêm", "đụng dập nhu mô phổi"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Consolidation",
+        "chexpert": "Pneumonia",
+        "radlex": "RID43255"
+      },
+      "synonyms": [
+        "đám mờ đông đặc",
+        "đông đặc nhu mô",
+        "đông đặc phổi",
+        "đông đặc",
+        "thâm nhiễm nhu mô phổi",
+        "mờ thâm nhiễm",
+        "thâm nhiễm",
+        "viêm phổi",
+        "đám mờ không đều",
+        "mờ không đều",
+        "mờ không đồng nhất",
+        "mờ không rõ ranh giới",
+        "mờ không sắc nét",
+        "mờ tương đối đồng nhất",
+        "mờ đồng nhất toàn bộ phổi",
+        "mờ đồng nhất đáy phổi",
+        "mờ đồng nhất ngoại vi",
+        "mờ toàn bộ phổi",
+        "mờ đều đáy phổi",
+        "mờ đáy phổi",
+        "mờ đậm vùng thùy dưới",
+        "mờ nốt đám",
+        "mờ đám",
+        "đám mờ vị trí",
+        "đám mờ",
+        "ổ mờ thùy trên",
+        "theo dõi viêm lao",
+        "theo dõi viêm phổi",
+        "theo dõi lao phổi",
+        "lao phổi",
+        "tổn thương dạng hang",
+        "cấu trúc hình hang",
+        "mờ vùng đỉnh phổi",
+        "theo dõi viêm",
+        "đụng dập nhu mô phổi"
+      ],
+      "context_rules": [],
+      "train_doc_count": 291,
+      "train_prevalence_pct": 6.74,
+      "is_rare_5pct": false,
+      "is_rare_2pct": false
     },
     {
       "id": "pleural_effusion",
@@ -185,9 +312,25 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "medium",
-      "mapping": { "vindr_cxr": "Pleural effusion", "chexpert": "Pleural Effusion", "radlex": "RID34539" },
-      "synonyms": ["tràn dịch màng phổi", "dịch màng phổi", "dịch góc sườn hoành", "tràn dịch", "ít dịch màng phổi"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Pleural effusion",
+        "chexpert": "Pleural Effusion",
+        "radlex": "RID34539"
+      },
+      "synonyms": [
+        "tràn dịch màng phổi khu trú",
+        "tràn dịch màng phổi",
+        "dịch màng phổi",
+        "dịch góc sườn hoành",
+        "tràn dịch",
+        "ít dịch màng phổi"
+      ],
+      "context_rules": [],
+      "train_doc_count": 103,
+      "train_prevalence_pct": 2.38,
+      "is_rare_5pct": true,
+      "is_rare_2pct": false
     },
     {
       "id": "acute_fracture",
@@ -195,9 +338,41 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Rib fracture", "chexpert": "Fracture", "radlex": "RID4650" },
-      "synonyms": ["gãy cung trước xương sườn", "gãy cung bên xương sườn", "gãy cung sau xương sườn", "gãy các cung xương sườn", "gãy cung xương sườn", "gãy xương sườn", "gãy rạn cung sau xương sườn", "gãy rạn xương sườn", "gãy 1/3 giữa xương đòn", "gãy xương đòn", "trật khớp cùng vai - đòn", "trật khớp cùng vai đòn", "gãy xương"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Rib fracture",
+        "chexpert": "Fracture",
+        "radlex": "RID4650"
+      },
+      "synonyms": [
+        "gãy cung trước xương sườn",
+        "gãy cung bên xương sườn",
+        "gãy cung sau xương sườn",
+        "gãy các cung xương sườn",
+        "gãy cung xương sườn",
+        "gãy các xương sườn",
+        "gãy đầu sau xương sườn",
+        "gãy xương sườn",
+        "gãy rạn cung sau xương sườn",
+        "gãy rạn xương sườn",
+        "gãy 1/3 giữa xương đòn",
+        "gãy 1/3 ngoài xương đòn",
+        "gãy 1/3 trong xương đòn",
+        "gãy đầu ngoài xương đòn",
+        "gãy đầu trên xương cánh tay",
+        "gãy xương đòn",
+        "vỡ xương bả vai",
+        "vỡ xương vai",
+        "trật khớp cùng vai - đòn",
+        "trật khớp cùng vai đòn",
+        "tiêu xương cung trước xương sườn",
+        "gãy xương"
+      ],
+      "context_rules": [],
+      "train_doc_count": 69,
+      "train_prevalence_pct": 1.6,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "mediastinal_widening",
@@ -205,19 +380,59 @@
       "severity_tier": "tier1_urgent",
       "base_weight": 1.0,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Mediastinal widening", "chexpert": "Enlarged Cardiomediastinum", "radlex": "RID34541" },
-      "synonyms": ["rộng trung thất", "giãn rộng trung thất", "rộng cung tĩnh mạch chủ"],
-      "context_rules": [{ "condition": "supine_pose == true", "override_weight": 0.5 }]
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Mediastinal widening",
+        "chexpert": "Enlarged Cardiomediastinum",
+        "radlex": "RID34541"
+      },
+      "synonyms": [
+        "rộng trung thất",
+        "giãn rộng trung thất",
+        "trung thất trên rộng",
+        "trung thất rộng",
+        "rộng cung tĩnh mạch chủ",
+        "bướu giáp thòng"
+      ],
+      "context_rules": [
+        {
+          "condition": "supine_pose == true",
+          "override_weight": 0.5
+        }
+      ],
+      "train_doc_count": 12,
+      "train_prevalence_pct": 0.28,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "pulmonary_nodule_mass",
       "group": "lung_pleura",
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
-      "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Nodule/Mass", "chexpert": "Lung Lesion", "radlex": "RID3874" },
-      "synonyms": ["nốt mờ", "khối mờ", "nốt đặc xương", "nốt cản quang nhỏ", "đám mờ kính vùng đỉnh", "mờ nốt mờ đám"],
-      "context_rules": []
+      "frequency_bucket": "medium",
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Nodule/Mass",
+        "chexpert": "Lung Lesion",
+        "radlex": "RID3874"
+      },
+      "synonyms": [
+        "nốt mờ",
+        "khối mờ",
+        "nốt đặc xương",
+        "nốt cản quang nhỏ",
+        "vài nốt cản quang",
+        "nốt cản quang",
+        "nốt tăng đậm độ",
+        "đám mờ kính vùng đỉnh",
+        "đám mờ kính"
+      ],
+      "context_rules": [],
+      "train_doc_count": 132,
+      "train_prevalence_pct": 3.06,
+      "is_rare_5pct": true,
+      "is_rare_2pct": false
     },
     {
       "id": "cardiomegaly",
@@ -225,9 +440,38 @@
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
       "frequency_bucket": "head",
-      "mapping": { "vindr_cxr": "Cardiomegaly", "chexpert": "Cardiomegaly", "radlex": "RID1385" },
-      "synonyms": ["bóng mờ tim to nhẹ", "bóng mờ tim to", "bóng tim to nhẹ", "bóng tim to", "bóng tim không to", "bóng mờ tim không to", "các cung tim rộng", "tim to", "chỉ số tim ngực"],
-      "context_rules": [{ "condition": "supine_pose == true", "override_weight": 0.25 }]
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Cardiomegaly",
+        "chexpert": "Cardiomegaly",
+        "radlex": "RID1385"
+      },
+      "synonyms": [
+        "bóng mờ tim to nhẹ",
+        "bóng mờ tim to",
+        "bóng tim to nhẹ",
+        "bóng tim to",
+        "bóng tim không to",
+        "bóng mờ tim không to",
+        "bóng mờ tim bè ngang",
+        "dày giãn các buồng tim",
+        "dày giãn thất trái",
+        "giãn thất trái",
+        "các cung tim rộng",
+        "suy tim",
+        "tim to",
+        "chỉ số tim ngực"
+      ],
+      "context_rules": [
+        {
+          "condition": "supine_pose == true",
+          "override_weight": 0.25
+        }
+      ],
+      "train_doc_count": 1160,
+      "train_prevalence_pct": 26.85,
+      "is_rare_5pct": false,
+      "is_rare_2pct": false
     },
     {
       "id": "pulmonary_artery_enlargement",
@@ -235,9 +479,23 @@
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": null, "radlex": "RID1235" },
-      "synonyms": ["cung giữa bóng tim bên trái rộng", "cung động mạch phổi rộng", "cung động mạch phổi phồng", "động mạch phổi rộng"],
-      "context_rules": []
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": null,
+        "radlex": "RID1235"
+      },
+      "synonyms": [
+        "cung giữa bóng tim bên trái rộng",
+        "cung động mạch phổi rộng",
+        "cung động mạch phổi phồng",
+        "động mạch phổi rộng"
+      ],
+      "context_rules": [],
+      "train_doc_count": 0,
+      "train_prevalence_pct": 0.0,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "interstitial_lesion",
@@ -245,9 +503,49 @@
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
       "frequency_bucket": "head",
-      "mapping": { "vindr_cxr": "ILD", "chexpert": "Lung Opacity", "radlex": "RID4321" },
-      "synonyms": ["tổn thương phổi kẽ", "tổn thương kẽ", "dày tổ chức kẽ phổi", "dày tổ chức kẽ rải rác", "dày tổ chức kẽ", "dày kẽ phổi đáy", "dày kẽ phổi rải rác", "dày kẽ phổi", "dày kẽ rải rác", "dày kẽ", "mờ kính rải rác", "mờ kính", "rốn phổi tăng đậm nhẹ", "rốn phổi tăng đậm", "phổi hai bên kém sáng", "kém sáng"],
-      "context_rules": []
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "ILD",
+        "chexpert": "Lung Opacity",
+        "radlex": "RID4321"
+      },
+      "synonyms": [
+        "tổn thương phổi kẽ",
+        "tổn thương dày phổi kẽ",
+        "tổn thương kẽ",
+        "dày tổ chức kẽ phổi",
+        "dày tổ chức kẽ rải rác",
+        "dày tổ chức kẽ",
+        "dày kẽ phổi đáy",
+        "dày kẽ phổi rải rác",
+        "dày kẽ phổi",
+        "dày kẽ rải rác",
+        "dày kẽ",
+        "dày nhẹ kẽ nhu mô",
+        "dày nhẹ kẽ",
+        "mờ nhẹ phổi kẽ",
+        "mờ kẽ nhu mô",
+        "mờ nốt kẽ",
+        "dày xơ kẽ",
+        "xơ kẽ",
+        "tổn thương kính mờ",
+        "mờ kính rải rác",
+        "mờ kính",
+        "kính mờ",
+        "rốn phổi hai bên tăng đậm rộng",
+        "rốn phổi hai bên tăng đậm",
+        "rốn phổi tăng đậm nhẹ",
+        "rốn phổi tăng đậm",
+        "phổi hai bên kém sáng",
+        "kém sáng",
+        "ứ huyết phổi",
+        "phế nang rải rác"
+      ],
+      "context_rules": [],
+      "train_doc_count": 3504,
+      "train_prevalence_pct": 81.11,
+      "is_rare_5pct": false,
+      "is_rare_2pct": false
     },
     {
       "id": "emphysema",
@@ -255,19 +553,59 @@
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Emphysema", "chexpert": null, "radlex": "RID4799" },
-      "synonyms": ["khí phế thũng", "phổi quá sáng", "vòm hoành thấp", "vòm hoành dẹt"],
-      "context_rules": []
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Emphysema",
+        "chexpert": null,
+        "radlex": "RID4799"
+      },
+      "synonyms": [
+        "khí phế thũng",
+        "khí thũng phổi",
+        "khí thũng nhẹ",
+        "khí thũng",
+        "phổi hai bên quá sáng",
+        "phổi quá sáng",
+        "bờ vòm hoành hai bên thấp",
+        "vòm hoành hai bên thấp",
+        "vòm hoành thấp",
+        "vòm hoành dẹt",
+        "hình tim treo",
+        "giãn phế nang",
+        "kén khí"
+      ],
+      "context_rules": [],
+      "train_doc_count": 44,
+      "train_prevalence_pct": 1.02,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "bronchial_thickening_ectasia",
       "group": "lung_pleura",
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
-      "frequency_bucket": "medium",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": null, "radlex": "RID39535" },
-      "synonyms": ["dày giãn phế quản phổi", "dày giãn phế quản", "dày nhẹ thành phế quản", "dày thành phế quản", "giãn phế quản"],
-      "context_rules": []
+      "frequency_bucket": "rare",
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": null,
+        "radlex": "RID39535"
+      },
+      "synonyms": [
+        "dày giãn phế quản phổi",
+        "dày giãn phế quản",
+        "dày nhẹ thành phế quản",
+        "dày thành phế quản",
+        "dày phế quản",
+        "dày thành rải rác",
+        "giãn phế quản"
+      ],
+      "context_rules": [],
+      "train_doc_count": 70,
+      "train_prevalence_pct": 1.62,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "cpa_blunting",
@@ -275,19 +613,77 @@
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
       "frequency_bucket": "medium",
-      "mapping": { "vindr_cxr": "Pleural effusion", "chexpert": "Pleural Effusion", "radlex": "RID34539" },
-      "synonyms": ["tù nhẹ góc sườn hoành", "mờ tù góc sườn hoành", "tù hai góc sườn hoành", "tù góc sườn hoành", "góc sườn hoành tù", "góc sườn hoành"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Pleural effusion",
+        "chexpert": "Pleural Effusion",
+        "radlex": "RID34539"
+      },
+      "synonyms": [
+        "mờ và tù góc sườn hoành",
+        "tù nhẹ góc sườn hoành",
+        "mờ tù góc sườn hoành",
+        "mờ nhẹ hai góc sườn hoành",
+        "mờ nhẹ góc sườn hoành",
+        "mờ góc sườn hoành",
+        "tù hai góc sườn hoành",
+        "tù góc sườn hoành",
+        "tù nhẹ sườn hoành",
+        "góc sườn hoành tù",
+        "góc sườn hoành trái mờ",
+        "góc sườn hoành phải mờ",
+        "góc sườn hoành hai bên mờ",
+        "góc sườn hoành trái vuông",
+        "góc sườn hoành phải vuông",
+        "góc sườn hoành"
+      ],
+      "context_rules": [],
+      "train_doc_count": 156,
+      "train_prevalence_pct": 3.61,
+      "is_rare_5pct": true,
+      "is_rare_2pct": false
     },
     {
       "id": "fibrosis_tb_sequelae",
       "group": "lung_pleura",
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
-      "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Pulmonary fibrosis", "chexpert": null, "radlex": "RID35061" },
-      "synonyms": ["xơ hóa vùng đỉnh", "dải mờ xơ", "dải xơ hóa", "dải xơ", "xơ hóa", "xơ phổi", "tổn thương lao cũ", "vôi hóa nhu mô", "vôi hóa thùy trên", "vôi hóa phổi"],
-      "context_rules": []
+      "frequency_bucket": "medium",
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Pulmonary fibrosis",
+        "chexpert": null,
+        "radlex": "RID35061"
+      },
+      "synonyms": [
+        "xơ hóa vùng đỉnh",
+        "đám xơ mờ",
+        "đám mờ xơ",
+        "xơ mờ thùy dưới",
+        "dải mờ xơ",
+        "dải xơ hóa",
+        "dải xơ",
+        "xơ hóa",
+        "xơ phổi",
+        "nghi do lao cũ",
+        "tổn thương lao cũ",
+        "lao cũ",
+        "ổ cặn vôi hóa",
+        "đám vôi hóa",
+        "nốt vôi hóa",
+        "nốt vôi trùng",
+        "vôi hóa rải rác",
+        "vài vôi hóa nhỏ",
+        "vôi hóa nhu mô",
+        "vôi hóa thùy trên",
+        "vôi hóa phổi",
+        "khối vôi hóa"
+      ],
+      "context_rules": [],
+      "train_doc_count": 139,
+      "train_prevalence_pct": 3.22,
+      "is_rare_5pct": true,
+      "is_rare_2pct": false
     },
     {
       "id": "linear_band_opacity",
@@ -295,9 +691,22 @@
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Atelectasis", "chexpert": "Lung Opacity", "radlex": "RID28500" },
-      "synonyms": ["mờ dạng dải", "dải mờ đáy phổi", "dải mờ"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Atelectasis",
+        "chexpert": "Lung Opacity",
+        "radlex": "RID28500"
+      },
+      "synonyms": [
+        "mờ dạng dải",
+        "dải mờ đáy phổi",
+        "dải mờ"
+      ],
+      "context_rules": [],
+      "train_doc_count": 28,
+      "train_prevalence_pct": 0.65,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "diaphragm_elevation",
@@ -305,9 +714,26 @@
       "severity_tier": "tier2_actionable",
       "base_weight": 0.5,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": null, "radlex": "RID1324" },
-      "synonyms": ["bờ vòm hoành phải lên cao", "bờ vòm hoành trái lên cao", "vòm hoành lên cao", "vòm hoành nâng cao", "bờ vòm hoành"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": null,
+        "radlex": "RID1324"
+      },
+      "synonyms": [
+        "bờ vòm hoành phải lên cao",
+        "bờ vòm hoành trái lên cao",
+        "vòm hoành trái cao",
+        "vòm hoành phải cao",
+        "vòm hoành lên cao",
+        "vòm hoành nâng cao",
+        "bờ vòm hoành"
+      ],
+      "context_rules": [],
+      "train_doc_count": 34,
+      "train_prevalence_pct": 0.79,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "aortic_calcification",
@@ -315,9 +741,31 @@
       "severity_tier": "tier3_non_actionable",
       "base_weight": 0.25,
       "frequency_bucket": "head",
-      "mapping": { "vindr_cxr": "Aortic enlargement", "chexpert": null, "radlex": "RID35096" },
-      "synonyms": ["vôi hóa thành quai động mạch chủ", "vôi hóa quai động mạch chủ", "quai động mạch chủ vồng vôi hóa thành", "quai động mạch chủ vôi hóa", "vôi hóa thành quai"],
-      "context_rules": [{ "condition": "age < 50", "override_weight": 0.5 }]
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Aortic enlargement",
+        "chexpert": null,
+        "radlex": "RID35096"
+      },
+      "synonyms": [
+        "vôi hóa nhẹ thành quai động mạch chủ",
+        "vôi hóa thành quai động mạch chủ",
+        "vôi hóa quai động mạch chủ",
+        "vôi hóa cung động mạch chủ",
+        "quai động mạch chủ vôi hóa",
+        "mảng vôi thành quai",
+        "vôi hóa thành quai"
+      ],
+      "context_rules": [
+        {
+          "condition": "age < 50",
+          "override_weight": 0.5
+        }
+      ],
+      "train_doc_count": 999,
+      "train_prevalence_pct": 23.12,
+      "is_rare_5pct": false,
+      "is_rare_2pct": false
     },
     {
       "id": "aortic_unfolding",
@@ -325,9 +773,28 @@
       "severity_tier": "tier3_non_actionable",
       "base_weight": 0.25,
       "frequency_bucket": "head",
-      "mapping": { "vindr_cxr": "Aortic enlargement", "chexpert": null, "radlex": "RID480" },
-      "synonyms": ["quai động mạch chủ vồng", "vồng quai động mạch chủ", "phồng quai động mạch chủ", "giãn quai động mạch chủ"],
-      "context_rules": [{ "condition": "age < 50", "override_weight": 0.5 }]
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Aortic enlargement",
+        "chexpert": null,
+        "radlex": "RID480"
+      },
+      "synonyms": [
+        "quai động mạch chủ vồng",
+        "vồng quai động mạch chủ",
+        "phồng quai động mạch chủ",
+        "giãn quai động mạch chủ"
+      ],
+      "context_rules": [
+        {
+          "condition": "age < 50",
+          "override_weight": 0.5
+        }
+      ],
+      "train_doc_count": 647,
+      "train_prevalence_pct": 14.98,
+      "is_rare_5pct": false,
+      "is_rare_2pct": false
     },
     {
       "id": "pleural_thickening",
@@ -335,9 +802,25 @@
       "severity_tier": "tier3_non_actionable",
       "base_weight": 0.25,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Pleural thickening", "chexpert": null, "radlex": "RID34542" },
-      "synonyms": ["dày dính màng phổi", "vôi hóa màng phổi", "dày màng phổi đỉnh", "dày màng phổi"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Pleural thickening",
+        "chexpert": null,
+        "radlex": "RID34542"
+      },
+      "synonyms": [
+        "dày dính màng phổi",
+        "vôi hóa màng phổi",
+        "dày màng phổi đỉnh",
+        "dày màng phổi",
+        "dày rãnh liên thùy",
+        "mờ dưới màng phổi"
+      ],
+      "context_rules": [],
+      "train_doc_count": 60,
+      "train_prevalence_pct": 1.39,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "spine_degeneration",
@@ -345,9 +828,24 @@
       "severity_tier": "tier3_non_actionable",
       "base_weight": 0.25,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": null, "radlex": "RID35076" },
-      "synonyms": ["thoái hóa bờ xương các thân đốt sống", "thoái hóa cột sống", "thoái hóa đốt sống", "gai xương đốt sống", "xẹp thân đốt sống"],
-      "context_rules": []
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": null,
+        "radlex": "RID35076"
+      },
+      "synonyms": [
+        "thoái hóa bờ xương các thân đốt sống",
+        "thoái hóa cột sống",
+        "thoái hóa đốt sống",
+        "gai xương đốt sống",
+        "xẹp thân đốt sống"
+      ],
+      "context_rules": [],
+      "train_doc_count": 1,
+      "train_prevalence_pct": 0.02,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "scoliosis_thoracic_asymmetry",
@@ -355,9 +853,29 @@
       "severity_tier": "tier3_non_actionable",
       "base_weight": 0.25,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": null, "radlex": "RID4932" },
-      "synonyms": ["cong vẹo cột sống ngực", "cong vẹo cột sống", "vẹo cột sống", "lồng ngực mất cân đối"],
-      "context_rules": []
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": null,
+        "radlex": "RID4932"
+      },
+      "synonyms": [
+        "cong vẹo cột sống ngực",
+        "cột sống ngực cong vẹo",
+        "cong vẹo cột sống",
+        "cột sống cong vẹo",
+        "cột sống ngực vẹo",
+        "cột sống vẹo",
+        "vẹo cột sống",
+        "lồng ngực mất cân đối",
+        "bóng mờ tim đẩy lệch",
+        "bóng tim lệch"
+      ],
+      "context_rules": [],
+      "train_doc_count": 25,
+      "train_prevalence_pct": 0.58,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "healed_fracture",
@@ -365,9 +883,29 @@
       "severity_tier": "tier3_non_actionable",
       "base_weight": 0.25,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Rib fracture", "chexpert": "Fracture", "radlex": "RID4650" },
-      "synonyms": ["gãy cũ cung sau xương sườn", "gãy cũ cung trước xương sườn", "gãy cũ cung bên xương sườn", "gãy cũ xương sườn", "gãy cũ xương đòn", "can xương cũ"],
-      "context_rules": []
+      "laterality_scope": "lateralized",
+      "mapping": {
+        "vindr_cxr": "Rib fracture",
+        "chexpert": "Fracture",
+        "radlex": "RID4650"
+      },
+      "synonyms": [
+        "gãy cũ cung sau xương sườn",
+        "gãy cũ cung trước xương sườn",
+        "gãy cũ cung bên xương sườn",
+        "gãy cũ các xương sườn",
+        "gãy cũ 1/3 giữa xương đòn",
+        "gãy cũ xương sườn",
+        "gãy cũ xương đòn",
+        "gãy cũ cung",
+        "nghi ngờ gãy cũ",
+        "can xương cũ"
+      ],
+      "context_rules": [],
+      "train_doc_count": 36,
+      "train_prevalence_pct": 0.83,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "normal_hardware",
@@ -375,9 +913,33 @@
       "severity_tier": "tier3_non_actionable",
       "base_weight": 0.25,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "Other lesion", "chexpert": "Support Devices", "radlex": "RID28749" },
-      "synonyms": ["phương tiện kết hợp xương", "kết hợp xương lồng ngực", "kết hợp xương", "chỉ thép lồng ngực", "van tim cơ học", "vật liệu nhân tạo trùng bóng tim", "đinh/nẹp vít", "nẹp vít"],
-      "context_rules": []
+      "laterality_scope": "diffuse_or_midline",
+      "mapping": {
+        "vindr_cxr": "Other lesion",
+        "chexpert": "Support Devices",
+        "radlex": "RID28749"
+      },
+      "synonyms": [
+        "phương tiện kết hợp xương",
+        "kết hợp xương lồng ngực",
+        "kết hợp xương",
+        "chỉ thép sau phẫu thuật lồng ngực",
+        "chỉ thép cố định xương ức",
+        "chỉ thép xương ức",
+        "chỉ thép lồng ngực",
+        "van tim cơ học",
+        "van tim nhân tạo",
+        "vật liệu nhân tạo trùng bóng tim",
+        "sonde dẫn lưu màng phổi",
+        "sonde dẫn lưu",
+        "đinh/nẹp vít",
+        "nẹp vít"
+      ],
+      "context_rules": [],
+      "train_doc_count": 24,
+      "train_prevalence_pct": 0.56,
+      "is_rare_5pct": true,
+      "is_rare_2pct": true
     },
     {
       "id": "normal_exam",
@@ -385,9 +947,29 @@
       "severity_tier": "tier4_normal",
       "base_weight": 0.0,
       "frequency_bucket": "rare",
-      "mapping": { "vindr_cxr": "No finding", "chexpert": "No Finding", "radlex": "RID13060" },
-      "synonyms": ["hiện tại không thấy hình ảnh bất thường trên phim chụp xq ngực", "chưa thấy bất thường trên phim", "trong giới hạn bình thường", "trong giới hạn sinh lý"],
-      "context_rules": []
+      "laterality_scope": "none",
+      "mapping": {
+        "vindr_cxr": "No finding",
+        "chexpert": "No Finding",
+        "radlex": "RID13060"
+      },
+      "synonyms": [
+        "hiện tại không thấy hình ảnh bất thường trên phim chụp x-quang cột sống thắt lưng",
+        "hiện tại không thấy hình ảnh bất thường trên phim chụp x-quang ngực",
+        "hiện tại không thấy hình ảnh bất thường trên phim chụp xq ngực",
+        "hiện tại không thấy đường gãy hay trật khớp điển hình trên phim",
+        "không thấy hình ảnh tổn thương tim phổi trên phim",
+        "không thấy hình ảnh bất thường trên phim",
+        "không thấy bất thường trên phim x-quang",
+        "chưa thấy bất thường trên phim",
+        "trong giới hạn bình thường",
+        "trong giới hạn sinh lý"
+      ],
+      "context_rules": [],
+      "train_doc_count": 0,
+      "train_prevalence_pct": 0.0,
+      "is_rare_5pct": false,
+      "is_rare_2pct": false
     }
   ]
 }

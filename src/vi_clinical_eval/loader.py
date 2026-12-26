@@ -13,18 +13,24 @@ def _extract_meta(row: dict[str, Any], meta_map: dict[int, dict[str, Any]] | Non
     idx = int(row.get("sample_idx", row.get("index", 0)))
     age = row.get("age")
     sex = row.get("sex", row.get("gender"))
-    view = row.get("view", "PA")
+    view = row.get("view")
     if meta_map and idx in meta_map:
         m = meta_map[idx]
         if age in (None, ""):
-            age = m.get("age")
+            age = m.get("age", m.get("Ages"))
         if sex in (None, ""):
             sex = m.get("sex", m.get("gender"))
         if view in (None, ""):
-            view = m.get("view", "PA")
-    age_int = int(age) if age not in (None, "") and str(age).isdigit() else None
+            view = m.get("view")
+    age_int: int | None = None
+    if age not in (None, ""):
+        try:
+            age_int = int(float(str(age).strip()))
+        except ValueError:
+            age_int = None
     sex_str = str(sex).strip().lower() if sex not in (None, "") else None
-    return age_int, sex_str, str(view or "PA")
+    view_str = str(view).strip() if view not in (None, "") else "PA"
+    return age_int, sex_str, view_str
 
 
 def convert_predictions(

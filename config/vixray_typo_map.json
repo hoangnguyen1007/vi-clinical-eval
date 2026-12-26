@@ -1,6 +1,6 @@
 {
-  "version": "2.0.0-draft",
-  "note": "Derived strictly from ViX-Ray Train/Val (Zero Test Leakage).",
+  "version": "2.0.0-rc1",
+  "note": "Derived strictly from ViX-Ray Train (4,320) & Val (540) — Zero Test Leakage.",
   "tone_normalization": {
     "oá": "óa",
     "oà": "òa",
@@ -19,14 +19,26 @@
     "uỵ": "ụy"
   },
   "exact_replacements": {
+    "&gt;": ">",
     "hoànhhai": "hoành hai",
     "thưỡng": "thương",
     "đmc": "động mạch chủ",
     "xq ngực": "x-quang ngực",
     "xquang": "x-quang",
     "tổn thưỡng": "tổn thương",
-    "phổi hai bên sáng đều": "phổi hai bên sáng đều",
     "góc sườn hoànhhai": "góc sườn hoành hai",
+    "góc sườn khoàng": "góc sườn hoành",
+    "góc sường hoành": "góc sườn hoành",
+    "cugn bên": "cung bên",
+    "bóng mờ timto": "bóng mờ tim to",
+    "bóng mờ to": "bóng mờ tim to",
+    "hình ảnhnốt mờ": "hình ảnh nốt mờ",
+    "tổn thương phổi kẽquai": "tổn thương phổi kẽ. quai",
+    "tổn thương phổi kẽdày": "tổn thương phổi kẽ. dày",
+    "tổn thương phổi kẽmờ": "tổn thương phổi kẽ. mờ",
+    "bướu giáp thõng": "bướu giáp thòng",
+    "quai động mạch chủ vồng vôi hóa thành": "quai động mạch chủ vồng + vôi hóa thành quai động mạch chủ",
+    "quai động mạch chủ vồng vôi hóa": "quai động mạch chủ vồng + vôi hóa quai động mạch chủ",
     "rộng(cung": "rộng (cung",
     "vồng+": "vồng +",
     "quản+": "quản +"
@@ -34,8 +46,11 @@
   "regex_replacements": [
     { "pattern": "\\b([a-zà-ỹ]+)(hai\\s+bên)\\b", "replacement": "\\1 \\2" },
     { "pattern": "->", "replacement": " đến " },
+    { "pattern": "\\btd\\b(?=\\s+[a-zà-ỹ])", "replacement": "theo dõi" },
+    { "pattern": "(?<![a-zà-ỹ0-9,])\\b2\\s+bên\\b(?!\\s*(?:phải|trái))", "replacement": "hai bên" },
+    { "pattern": "(?<![a-zà-ỹ0-9,])\\b2\\s+(phổi|đáy|đỉnh|góc\\s+sườn\\s+hoành)\\b", "replacement": "hai \\1" },
     { "pattern": "\\s*\\+\\s*", "replacement": " + " },
-    { "pattern": "\\s*/\\s*", "replacement": " / " },
+    { "pattern": "(?<!\\d)\\s*/\\s*(?!\\d)", "replacement": " / " },
     { "pattern": "\\s{2,}", "replacement": " " }
   ]
 }
