@@ -387,12 +387,30 @@ def run_gpu_judge(
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
 
-    tokenizer = AutoTokenizer.from_pretrained(str(model_dir), trust_remote_code=True)
+    tokenizer_kwargs: dict[str, Any] = {"trust_remote_code": True}
+    if "mistral" in str(model_dir).lower():
+        tokenizer_kwargs["fix_mistral_regex"] = True
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(str(model_dir), **tokenizer_kwargs)
+    except TypeError:
+        tokenizer_kwargs.pop("fix_mistral_regex", None)
+        tokenizer = AutoTokenizer.from_pretrained(str(model_dir), **tokenizer_kwargs)
+
+    # Detect pre-quantized repos (e.g., *-bnb-4bit / *-awq) to avoid overriding config.json
+    cfg_path = Path(model_dir) / "config.json"
+    is_prequantized = False
+    if cfg_path.exists():
+        try:
+            cfg_data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            is_prequantized = bool(cfg_data.get("quantization_config"))
+        except (OSError, json.JSONDecodeError):
+            is_prequantized = False
+
     load_kwargs: dict[str, Any] = {
         "device_map": "auto",
         "trust_remote_code": True,
     }
-    if load_in_4bit:
+    if load_in_4bit and not is_prequantized:
         from transformers import BitsAndBytesConfig
 
         load_kwargs["quantization_config"] = BitsAndBytesConfig(
@@ -401,10 +419,15 @@ def run_gpu_judge(
             bnb_4bit_use_double_quant=True,
             bnb_4bit_compute_dtype=torch.bfloat16,
         )
-    else:
-        load_kwargs["torch_dtype"] = torch.bfloat16
+    elif not is_prequantized:
+        load_kwargs["dtype"] = torch.bfloat16
 
-    model = AutoModelForCausalLM.from_pretrained(str(model_dir), **load_kwargs)
+    try:
+        model = AutoModelForCausalLM.from_pretrained(str(model_dir), **load_kwargs)
+    except TypeError:
+        if "dtype" in load_kwargs:
+            load_kwargs["torch_dtype"] = load_kwargs.pop("dtype")
+        model = AutoModelForCausalLM.from_pretrained(str(model_dir), **load_kwargs)
     model.eval()
     pad_token_id = _resolve_pad_token_id(tokenizer)
 

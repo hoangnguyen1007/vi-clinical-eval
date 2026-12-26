@@ -12,7 +12,7 @@
 #SBATCH --chdir=/datastore/khanhnd/vixray/vi_clinical_eval
 
 # =============================================================================
-# Vi-Clinical-Eval v2.0 | Slot 1 | Judge B: Mistral-Small-24B-Instruct-2501 (AWQ/4-bit)
+# Vi-Clinical-Eval v2.0 | Slot 1 | Judge B: Mistral-Small-24B-Instruct-2501 (bnb-4bit)
 # Run `bash jobs/clinical_eval/init_hpc_dirs.sh` once before first `sbatch`.
 # Max 3 concurrent GPU jobs on khanhnd (verify Slurm submit spacing rule on HPC).
 # All outputs go strictly under RESULTS_ROOT (outside the Git repo).
@@ -45,7 +45,7 @@ if [ "$SPLIT" = "test" ] && [ "$ALLOW_FROZEN_TEST" != "1" ]; then
     exit 1
 fi
 
-MODEL_ID="${JUDGE_MODEL_ID:-casperhansen/mistral-small-24b-instruct-2501-awq}"
+MODEL_ID="${JUDGE_MODEL_ID:-unsloth/Mistral-Small-24B-Instruct-2501-bnb-4bit}"
 if [ "$TARGET" = "radjudge" ]; then
     DEFAULT_INPUT="${RESULTS_ROOT}/val/radjudge/val_viradjudge_160.jsonl"
 else
@@ -121,6 +121,6 @@ if [ "$TARGET" = "radjudge" ] && [ -z "$LIMIT" ]; then
     python3 -m vi_clinical_eval.tier2_judge \
         --score-radjudge "$INPUT_JSONL" \
         --predictions "$OUTPUT_JSONL" \
-        --evaluator-name "mistral_small_24b_awq" \
+        --evaluator-name "mistral_small_24b_bnb4bit" \
         --output "$REPORT_JSON"
 fi
