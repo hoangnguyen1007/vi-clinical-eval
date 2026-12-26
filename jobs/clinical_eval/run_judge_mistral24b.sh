@@ -14,7 +14,7 @@
 # =============================================================================
 # Vi-Clinical-Eval v2.0 | Slot 1 | Judge B: Mistral-Small-24B-Instruct-2501 (AWQ/4-bit)
 # Run `bash jobs/clinical_eval/init_hpc_dirs.sh` once before first `sbatch`.
-# Max 3 concurrent GPU jobs on khanhnd (NO 1-hour sbatch spacing rule).
+# Max 3 concurrent GPU jobs on khanhnd (verify Slurm submit spacing rule on HPC).
 # All outputs go strictly under RESULTS_ROOT (outside the Git repo).
 # =============================================================================
 
@@ -24,13 +24,16 @@ umask 077
 export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
-export OMP_NUM_THREADS="${SLURM_CPUS_TASK:-8}"
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-8}"
 REPO_ROOT="/datastore/khanhnd/vixray/vi_clinical_eval"
 RESULTS_ROOT="${RESULTS_ROOT:-/datastore/khanhnd/vixray/results_clinical_eval}"
 export PYTHONPATH="${REPO_ROOT}/src:${PYTHONPATH:-}"
 
 SPLIT="${SPLIT:-val}"
 TARGET="${TARGET:-radjudge}"
+LIMIT="${LIMIT:-}"
+RESUME="${RESUME:-0}"
+PROMPT_PATH="${PROMPT_PATH:-}"
 ALLOW_FROZEN_TEST="${ALLOW_FROZEN_TEST:-0}"
 
 if [ "$SPLIT" != "val" ] && [ "$SPLIT" != "test" ]; then
@@ -79,6 +82,7 @@ echo "GIT_SHA      : ${GIT_SHA}"
 echo "ENV_PREFIX   : ${ENV_PREFIX}"
 echo "MODEL_ID     : ${MODEL_ID}"
 echo "SPLIT/TARGET : ${SPLIT} / ${TARGET}"
+echo "LIMIT/RESUME : ${LIMIT:-all} / ${RESUME}"
 echo "INPUT_JSONL  : ${INPUT_JSONL}"
 echo "OUTPUT_JSONL : ${OUTPUT_JSONL}"
 echo "NODE_TMP     : ${NODE_TMP}"
@@ -93,9 +97,30 @@ snapshot_download(repo_id=sys.argv[1], local_dir=sys.argv[2], max_workers=8)
 print("Downloaded judge model to node scratch!")
 EOF
 
+EXTRA_ARGS=()
+if [ -n "$LIMIT" ]; then
+    EXTRA_ARGS+=(--limit "$LIMIT")
+fi
+if [ "$RESUME" = "1" ]; then
+    EXTRA_ARGS+=(--resume)
+fi
+if [ -n "$PROMPT_PATH" ]; then
+    EXTRA_ARGS+=(--prompt "$PROMPT_PATH")
+fi
+
 mkdir -p "$(dirname "$OUTPUT_JSONL")"
 python3 -m vi_clinical_eval.tier2_judge \
     --input "$INPUT_JSONL" \
     --output "$OUTPUT_JSONL" \
     --model-dir "$LOCAL_MODEL_DIR" \
-    --max-new-tokens 768
+    --max-new-tokens 768 \
+    "${EXTRA_ARGS[@]}"
+
+if [ "$TARGET" = "radjudge" ] && [ -z "$LIMIT" ]; then
+    REPORT_JSON="${OUTPUT_JSONL%.jsonl}_gate1_report.json"
+    python3 -m vi_clinical_eval.tier2_judge \
+        --score-radjudge "$INPUT_JSONL" \
+        --predictions "$OUTPUT_JSONL" \
+        --evaluator-name "mistral_small_24b_awq" \
+        --output "$REPORT_JSON"
+fi

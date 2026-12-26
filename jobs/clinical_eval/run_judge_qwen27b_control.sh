@@ -24,13 +24,16 @@ umask 077
 export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
-export OMP_NUM_THREADS="${SLURM_CPUS_TASK:-8}"
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-8}"
 REPO_ROOT="/datastore/khanhnd/vixray/vi_clinical_eval"
 RESULTS_ROOT="${RESULTS_ROOT:-/datastore/khanhnd/vixray/results_clinical_eval}"
 export PYTHONPATH="${REPO_ROOT}/src:${PYTHONPATH:-}"
 
 SPLIT="${SPLIT:-val}"
 TARGET="${TARGET:-qwen35_s3_unified}"
+LIMIT="${LIMIT:-}"
+RESUME="${RESUME:-0}"
+PROMPT_PATH="${PROMPT_PATH:-}"
 ALLOW_FROZEN_TEST="${ALLOW_FROZEN_TEST:-0}"
 
 if [ "$SPLIT" != "val" ] && [ "$SPLIT" != "test" ]; then
@@ -43,7 +46,12 @@ if [ "$SPLIT" = "test" ] && [ "$ALLOW_FROZEN_TEST" != "1" ]; then
 fi
 
 MODEL_ID="${JUDGE_MODEL_ID:-Qwen/Qwen3.5-27B-AWQ}"
-INPUT_JSONL="${INPUT_JSONL:-${RESULTS_ROOT}/${SPLIT}/unified/${TARGET}.jsonl}"
+if [ "$TARGET" = "radjudge" ]; then
+    DEFAULT_INPUT="${RESULTS_ROOT}/val/radjudge/val_viradjudge_160.jsonl"
+else
+    DEFAULT_INPUT="${RESULTS_ROOT}/${SPLIT}/unified/${TARGET}.jsonl"
+fi
+INPUT_JSONL="${INPUT_JSONL:-$DEFAULT_INPUT}"
 OUTPUT_JSONL="${OUTPUT_JSONL:-${RESULTS_ROOT}/${SPLIT}/tier2_qwen27b_ctrl/${TARGET}.jsonl}"
 
 ENV_PREFIX="/datastore/khanhnd/miniconda3/envs/qwen35_env"
@@ -74,6 +82,7 @@ echo "GIT_SHA      : ${GIT_SHA}"
 echo "ENV_PREFIX   : ${ENV_PREFIX}"
 echo "MODEL_ID     : ${MODEL_ID}"
 echo "SPLIT/TARGET : ${SPLIT} / ${TARGET}"
+echo "LIMIT/RESUME : ${LIMIT:-all} / ${RESUME}"
 echo "INPUT_JSONL  : ${INPUT_JSONL}"
 echo "OUTPUT_JSONL : ${OUTPUT_JSONL}"
 echo "NODE_TMP     : ${NODE_TMP}"
@@ -88,9 +97,30 @@ snapshot_download(repo_id=sys.argv[1], local_dir=sys.argv[2], max_workers=8)
 print("Downloaded Qwen3.5-27B-AWQ control judge to node scratch!")
 EOF
 
+EXTRA_ARGS=()
+if [ -n "$LIMIT" ]; then
+    EXTRA_ARGS+=(--limit "$LIMIT")
+fi
+if [ "$RESUME" = "1" ]; then
+    EXTRA_ARGS+=(--resume)
+fi
+if [ -n "$PROMPT_PATH" ]; then
+    EXTRA_ARGS+=(--prompt "$PROMPT_PATH")
+fi
+
 mkdir -p "$(dirname "$OUTPUT_JSONL")"
 python3 -m vi_clinical_eval.tier2_judge \
     --input "$INPUT_JSONL" \
     --output "$OUTPUT_JSONL" \
     --model-dir "$LOCAL_MODEL_DIR" \
-    --max-new-tokens 768
+    --max-new-tokens 768 \
+    "${EXTRA_ARGS[@]}"
+
+if [ "$TARGET" = "radjudge" ] && [ -z "$LIMIT" ]; then
+    REPORT_JSON="${OUTPUT_JSONL%.jsonl}_gate1_report.json"
+    python3 -m vi_clinical_eval.tier2_judge \
+        --score-radjudge "$INPUT_JSONL" \
+        --predictions "$OUTPUT_JSONL" \
+        --evaluator-name "qwen35_27b_awq_ctrl" \
+        --output "$REPORT_JSON"
+fi
