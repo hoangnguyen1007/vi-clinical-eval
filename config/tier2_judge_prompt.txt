@@ -10,8 +10,10 @@ Follow every rule strictly:
    - "tù góc sườn hoành" == "mờ tù góc sườn hoành".
    - Shared-subject "+" expansion: e.g., "quai động mạch chủ vồng+ vôi hóa" means TWO separate findings (aortic unfolding AND aortic calcification).
    - Broken rib bullet lists: e.g., "xương sườn 7.\n- 8.\n- 9 bên phải" means ribs 7, 8, and 9 on the RIGHT side.
-3. Pseudo-negation traps — NEVER treat these as negation; they are POSITIVE opacities:
-   - "đám mờ không đều", "mờ không đồng nhất", "mờ không rõ ranh giới", "mờ không sắc nét".
+3. Negation & pseudo-negation rules:
+   - Explicit negation flips (e.g., "không thấy X" / "chưa thấy X" / "không to" vs "X" / "to") AND semantic polarity reversals between an explicitly normal/absent descriptor and its abnormal opposite (e.g., "góc sườn hoành ... nhọn" [sharp/normal] vs "tù/mờ góc sườn hoành" [blunted/effusion]) MUST be recorded in "negation_flips".
+   - Pseudo-negation traps — NEVER treat these as negation; they are POSITIVE opacities:
+     "đám mờ không đều", "mờ không đồng nhất", "mờ không rõ ranh giới", "mờ không sắc nét".
 4. Distinguish Vietnamese certainty:
    - "hình ảnh nghĩ nhiều đến ..." is POSITIVE.
    - "nghi ngờ / theo dõi / chưa loại trừ / có thể" is UNCERTAIN.

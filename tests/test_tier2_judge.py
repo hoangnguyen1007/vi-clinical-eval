@@ -29,6 +29,7 @@ class TestTier2Judge(unittest.TestCase):
             "tier1_urgent",
             "Laterality scope",
             "quai động mạch chủ vồng+ vôi hóa",
+            "góc sườn hoành ... nhọn",
         ):
             self.assertIn(phrase, sys_prompt)
 
