@@ -1,0 +1,16 @@
+# ── Core CPU Engine (Tier 1, Loader, Vi-RadJudge, Meta-Eval Stats) ──
+# Zero external dependencies required: Python 3.10+ standard library only!
+
+# ── Plotting (Optional — local or HPC) ──
+# matplotlib>=3.8
+
+# ── GPU Modules (Tier 2 Cross-Family Judge, Diagnostic Probes, Translate Baseline) ──
+# Already provided on UIT HPC inside: /datastore/khanhnd/miniconda3/envs/qwen35_env
+# Do NOT reinstall or touch the shared vixray_env!
+# torch>=2.2
+# transformers>=4.49
+# accelerate>=0.34
+# bitsandbytes>=0.44
+# huggingface_hub>=0.25
+# datasets>=3.0
+# pillow>=10.0

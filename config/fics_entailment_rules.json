@@ -1,0 +1,102 @@
+{
+  "version": "2.0.0-draft",
+  "note": "Clinical entailment rules Findings -> Impression for FICS v2.0 (avoid penalizing valid clinical synthesis).",
+  "rules": [
+    {
+      "id": "E01",
+      "description": "Kém sáng / mờ kính / rốn phổi tăng đậm / dày tổ chức kẽ => tổn thương phổi kẽ",
+      "findings_any_entities": ["interstitial_lesion"],
+      "findings_any_cues": ["kém sáng", "mờ kính", "rốn phổi tăng đậm", "dày tổ chức kẽ", "dày kẽ"],
+      "entails_impression": ["interstitial_lesion"],
+      "preserve_laterality": false
+    },
+    {
+      "id": "E02",
+      "description": "Tù góc sườn hoành (bên X) => tràn dịch màng phổi hoặc tù góc sườn hoành (bên X)",
+      "findings_any_entities": ["cpa_blunting"],
+      "findings_any_cues": ["tù góc sườn hoành", "mờ tù góc sườn hoành"],
+      "entails_impression": ["pleural_effusion", "cpa_blunting"],
+      "preserve_laterality": true
+    },
+    {
+      "id": "E03",
+      "description": "Tràn dịch / dịch màng phổi (bên X) => tù góc sườn hoành (bên X)",
+      "findings_any_entities": ["pleural_effusion"],
+      "findings_any_cues": ["tràn dịch màng phổi", "dịch màng phổi"],
+      "entails_impression": ["cpa_blunting"],
+      "preserve_laterality": true
+    },
+    {
+      "id": "E04",
+      "description": "Phổi quá sáng / vòm hoành thấp dẹt => khí phế thũng",
+      "findings_any_entities": ["emphysema"],
+      "findings_any_cues": ["phổi quá sáng", "vòm hoành thấp", "vòm hoành dẹt", "khoang liên sườn giãn"],
+      "entails_impression": ["emphysema"],
+      "preserve_laterality": false
+    },
+    {
+      "id": "E05",
+      "description": "Đám mờ đông đặc / thâm nhiễm / mờ không đều => đông đặc / viêm phổi",
+      "findings_any_entities": ["consolidation_pneumonia"],
+      "findings_any_cues": ["đám mờ đông đặc", "đông đặc", "thâm nhiễm", "mờ không đều"],
+      "entails_impression": ["consolidation_pneumonia"],
+      "preserve_laterality": true
+    },
+    {
+      "id": "E06",
+      "description": "Chỉ số tim ngực > 0.5 / bóng mờ tim rộng => bóng tim to",
+      "findings_any_entities": ["cardiomegaly"],
+      "findings_any_cues": ["chỉ số tim ngực", "bóng mờ tim rộng", "bóng tim to", "bóng mờ tim to"],
+      "entails_impression": ["cardiomegaly"],
+      "preserve_laterality": false
+    },
+    {
+      "id": "E07",
+      "description": "Liềm khí / mất vân phổi ngoại vi => tràn khí màng phổi",
+      "findings_any_entities": ["pneumothorax"],
+      "findings_any_cues": ["liềm khí", "mất vân phổi ngoại vi", "tràn khí màng phổi"],
+      "entails_impression": ["pneumothorax"],
+      "preserve_laterality": true
+    },
+    {
+      "id": "E08",
+      "description": "Bờ vòm hoành lên cao / giảm thể tích phổi => xẹp phổi hoặc nâng cao vòm hoành",
+      "findings_any_entities": ["diaphragm_elevation", "atelectasis"],
+      "findings_any_cues": ["vòm hoành lên cao", "giảm thể tích phổi", "xẹp phổi"],
+      "entails_impression": ["atelectasis", "diaphragm_elevation"],
+      "preserve_laterality": true
+    },
+    {
+      "id": "E09",
+      "description": "Mảng vôi thành quai / vôi hóa cung ĐMC => vôi hóa quai động mạch chủ",
+      "findings_any_entities": ["aortic_calcification"],
+      "findings_any_cues": ["vôi hóa thành quai", "vôi hóa cung đmc", "vôi hóa quai"],
+      "entails_impression": ["aortic_calcification"],
+      "preserve_laterality": false
+    },
+    {
+      "id": "E10",
+      "description": "Nốt cản quang nhỏ / nốt mờ => nốt/khối mờ phổi",
+      "findings_any_entities": ["pulmonary_nodule_mass"],
+      "findings_any_cues": ["nốt cản quang", "nốt mờ", "khối mờ"],
+      "entails_impression": ["pulmonary_nodule_mass"],
+      "preserve_laterality": true
+    },
+    {
+      "id": "E11",
+      "description": "Đầu ống nội khí quản hướng vào phế quản gốc => thiết bị đặt sai vị trí",
+      "findings_any_entities": ["malpositioned_device"],
+      "findings_any_cues": ["đầu ống nội khí quản", "phế quản gốc"],
+      "entails_impression": ["malpositioned_device"],
+      "preserve_laterality": false
+    },
+    {
+      "id": "E12",
+      "description": "Gãy cung xương sườn / xương đòn => gãy xương cấp",
+      "findings_any_entities": ["acute_fracture"],
+      "findings_any_cues": ["gãy cung", "gãy xương sườn", "gãy xương đòn"],
+      "entails_impression": ["acute_fracture"],
+      "preserve_laterality": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+# ── Hospital data, predictions & private assets (ZERO LEAKAGE / IRB) ──
+data/
+workspaces/
+*.dicom
+*.dcm
+*.png
+*.jpg
+*.jpeg
+!docs/*.png
+
+# ── Evaluation outputs (keep only .gitkeep & small aggregate summaries) ──
+results_clinical_eval/*
+!results_clinical_eval/.gitkeep
+!results_clinical_eval/summary_*.csv
+!results_clinical_eval/validation_gate_report.json
+!results_clinical_eval/bias_delta_report.json
+!results_clinical_eval/translate_comparison.json
+!results_clinical_eval/meta_eval_stats.json
+results_clinical_eval/**/*.jsonl
+results_clinical_eval/**/probe_*.json
+
+# ── Model weights & checkpoints ──
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.gguf
+*.ckpt
+checkpoints/
+
+# ── HPC / Slurm / Python logs ──
+*.out
+*.err
+*.log
+logs/
+
+# ── Python / tooling artifacts ──
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+dist/
+build/
+.DS_Store
+Thumbs.db

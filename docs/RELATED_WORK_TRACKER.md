@@ -1,0 +1,48 @@
+# Theo Dõi Nghiên Cứu Liên Quan (`RELATED_WORK_TRACKER.md`)
+
+Mỗi thành viên phụ trách **đúng 1 nhánh tài liệu cốt lõi (~5–7 bài)** để phục vụ cả slide phản biện lẫn **Section 2 (Related Work)** của bài báo sau này.
+
+## Nhánh 1 — Quốc Nguyên (*Clinical Ontology, Entity Metrics & Y khoa Việt Nam*)
+
+| Paper | Venue / Năm | Trạng thái | Điểm cốt lõi & Liên hệ `Vi-Clinical-Eval v2.0` |
+| :--- | :--- | :-: | :--- |
+| **CheXbert** (Smit et al.) | EMNLP 2020 | `[ ]` | Chuẩn 14 nhãn X-quang tiếng Anh; tiền đề cho `Abnormal Entity F1` |
+| **RadGraph-XL** (Delbrouck et al.) | ACL 2024 | `[ ]` | Đồ thị thực thể–quan hệ X-quang |
+| **RaTEScore** (Zhao et al.) | EMNLP 2024 | `[ ]` | Entity-aware + synonym + negation-aware |
+| **SRR-BERT** (Delbrouck et al.) | ACL 2025 | `[ ]` | 55 nhãn phân cấp → động lực mở rộng 18 → **26 thực thể** |
+| **VinDr-CXR** (Nguyen et al.) | Sci. Data 2022 | `[ ]` | 22 local + 6 global labels BV Việt Nam → bảng ánh xạ ontology |
+| **ViHealthBERT** (Minh et al.) | LREC 2022 | `[ ]` | Backbone y khoa tiếng Việt cho **`Vi-RadRM`** ở Track 2 |
+| **ViX-Ray** (Nguyen et al.) | LREC 2026 | `[x]` | Bộ 5.400 ảnh BV175; chỉ ra 2 lỗ hổng Table 5 & Table 13 |
+
+## Nhánh 2 — Hoàng Nguyên (*LLM-as-a-Judge, Severity Weighting, Bias & Đa ngôn ngữ*)
+
+| Paper | Venue / Năm | Trạng thái | Điểm cốt lõi & Liên hệ `Vi-Clinical-Eval v2.0` |
+| :--- | :--- | :-: | :--- |
+| **GREEN** (Ostmeier et al.) | EMNLP 2024 | `[ ]` | LLM mở giải thích 6 loại lỗi (`τ ≈ 0.79`) |
+| **FineRadScore** (Huang et al.) | MLHC 2024 | `[ ]` | Chỉnh sửa theo dòng + 4 mức độ nặng |
+| **MRScore** | MICCAI 2024 | `[ ]` | Reward model cho báo cáo y khoa |
+| **RadReason** (Li et al.) | arXiv 2025 | `[ ]` | Tiểu mục + lý giải tường minh (`clinical_reasoning`) |
+| **CRIMSON & MedGemma-CRIMSON** | **MICCAI 2026** | `[ ]` | Bỏ normal boilerplate, 4 bậc `w`, tuổi/chỉ định, `(-1, 1]` |
+| **Self-Preference Bias** (Panickssery et al. + Medical 2025–2026) | NeurIPS 2024+ | `[ ]` | Cơ sở dùng **Cross-Family Panel** & **`Δ_self`** |
+| **Non-English Radiology LLMs Scoping Review** | 2025–2026 | `[ ]` | Khẳng định khoảng trống tiếng Việt & lỗi dịch thuật y khoa |
+
+## Nhánh 3 — Thành Nguyên (*Meta-Eval Benchmarks, Failure Modes & Clinical RLVR/GRPO*)
+
+| Paper | Venue / Năm | Trạng thái | Điểm cốt lõi & Liên hệ `Vi-Clinical-Eval v2.0` |
+| :--- | :--- | :-: | :--- |
+| **ReXVal** (Yu et al.) & **ReXrank** | Stanford 2023 / 2024+ | `[ ]` | 6 loại lỗi lâm sàng × significant/insignificant |
+| **RadEval** (Xu et al.) | **EMNLP 2025** | `[ ]` | Chuẩn **tie-aware blocked Kendall's `τ_b`** + TRL reward |
+| **RadFact / MAIRA-2** (Microsoft) | arXiv 2024 | `[ ]` | Logical entailment Precision/Recall |
+| **RadCheck 8B / ICARE** | arXiv 2026 | `[ ]` | Bắt bỏ sót/ảo giác riêng ở *Impressions* |
+| **Mode Collapse / Blind-Image / Error Cascade** | 2025–2026 | `[ ]` | Cơ sở cho **3 Diagnostic Probes (`Δ_vis`, `S1→S3`, `Oracle`)** |
+| **RadVLM-GRPO / MRG-R1 / EditGRPO / MediX-R1** | 2025–2026 | `[ ]` | 3 kiểu Reward Hacking & hàm thưởng cho **`ViRad-R1`** |
+
+## Mẫu Tóm Tắt 5 Dòng / Paper
+
+```markdown
+- **Tên / Venue / Năm:** ...
+- **Bài toán & Dữ liệu:** ...
+- **Phương pháp & Metric chính:** ...
+- **Hạn chế / Điểm mở cho ViX-Ray:** ...
+- **Câu trích dẫn gợi ý cho Slide / Related Work:** ...
+```

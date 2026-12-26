@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vi-clinical-eval"
+version = "2.0.0-dev"
+description = "Severity- and context-aware clinical evaluation suite for Vietnamese chest X-ray VLM report generation (ViX-Ray)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Quốc Nguyên" },
+  { name = "Hoàng Nguyên" },
+  { name = "Thành Nguyên" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.8"]
+gpu = [
+  "torch>=2.2",
+  "transformers>=4.49",
+  "accelerate>=0.34",
+  "bitsandbytes>=0.44",
+  "huggingface_hub>=0.25",
+  "datasets>=3.0",
+  "pillow>=10.0",
+]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+vi-clinical-tier1 = "vi_clinical_eval.tier1_extractor:main"
+vi-clinical-radjudge = "vi_clinical_eval.viradjudge_builder:main"
+vi-clinical-stats = "vi_clinical_eval.stats_meta_eval:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

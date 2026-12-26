@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0-draft",
+  "note": "Derived strictly from ViX-Ray Train/Val (Zero Test Leakage).",
+  "tone_normalization": {
+    "oá": "óa",
+    "oà": "òa",
+    "oả": "ỏa",
+    "oã": "õa",
+    "oạ": "ọa",
+    "oé": "óe",
+    "oè": "òe",
+    "oẻ": "ỏe",
+    "oẽ": "õe",
+    "oẹ": "ọe",
+    "uý": "úy",
+    "uỳ": "ùy",
+    "uỷ": "ủy",
+    "uỹ": "ũy",
+    "uỵ": "ụy"
+  },
+  "exact_replacements": {
+    "hoànhhai": "hoành hai",
+    "thưỡng": "thương",
+    "đmc": "động mạch chủ",
+    "xq ngực": "x-quang ngực",
+    "xquang": "x-quang",
+    "tổn thưỡng": "tổn thương",
+    "phổi hai bên sáng đều": "phổi hai bên sáng đều",
+    "góc sườn hoànhhai": "góc sườn hoành hai",
+    "rộng(cung": "rộng (cung",
+    "vồng+": "vồng +",
+    "quản+": "quản +"
+  },
+  "regex_replacements": [
+    { "pattern": "\\b([a-zà-ỹ]+)(hai\\s+bên)\\b", "replacement": "\\1 \\2" },
+    { "pattern": "->", "replacement": " đến " },
+    { "pattern": "\\s*\\+\\s*", "replacement": " + " },
+    { "pattern": "\\s*/\\s*", "replacement": " / " },
+    { "pattern": "\\s{2,}", "replacement": " " }
+  ]
+}
