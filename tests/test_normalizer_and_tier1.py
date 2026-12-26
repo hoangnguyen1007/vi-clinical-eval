@@ -216,6 +216,12 @@ class TestNormalizerAndTier1(unittest.TestCase):
             self.assertEqual(recs[0].view, "AP")
             self.assertEqual(recs[0].sex, "nam")
 
+    def test_export_metadata_blocks_test_split(self) -> None:
+        from vi_clinical_eval.vocab_profiler import export_hf_metadata_jsonl
+
+        with self.assertRaises(ValueError):
+            export_hf_metadata_jsonl("test", "unused_test_meta.jsonl", allow_frozen_test=False)
+
 
 if __name__ == "__main__":
     unittest.main()

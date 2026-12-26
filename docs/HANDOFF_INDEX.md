@@ -23,7 +23,8 @@ Central registry of completed milestones, active tasks, dependencies, and off-Gi
 | **`Qwen3.5-4B S1` (`Findings`)** | `/datastore/khanhnd/vixray/workspaces/QuocNguyen/` | Job `395872`, best ep `5/8`, `val_loss=0.1823`, Test `RL=82.82 / BLEU=75.19` |
 | **`Qwen3.5-4B S2` (`Impressions`)** | `/datastore/khanhnd/vixray/workspaces/HoangNguyen/` | Job `402977`, best ep `4/7`, `val_loss=0.4695`, Test `RL=67.96 / BLEU=56.32` |
 | **`Qwen3.5-4B S3` (`Multi-turn`)** | `/datastore/khanhnd/vixray/workspaces/ThanhNguyen/` | Job `407262`, best ep `5/8`, `val_loss=0.1641`, Test Imp `RL=72.34 / BLEU=60.49` |
-| **Shared Python Env** | `/datastore/khanhnd/miniconda3/envs/qwen35_env` | Dedicated Qwen3.5/Judge env (do NOT touch `vixray_env`) |
-| **Eval Repo Root (HPC)** | `/datastore/khanhnd/vixray/vi_clinical_eval` | Clone of this Git repository |
+| **Shared Python Env** | `/datastore/khanhnd/miniconda3/envs/qwen35_env` | Dedicated Qwen3.5/Judge env (NEVER use `ribmapx` env or touch `vixray_env`) |
+| **Eval Repo Root (HPC)** | `/datastore/khanhnd/vixray/vi_clinical_eval` | Clone of this Git repository (code/docs/configs ONLY) |
+| **Unified Output & Log Root** | `/datastore/khanhnd/vixray/results_clinical_eval` | Off-Git `{logs/<job_type>,metadata,val,test}/` per [HPC_OUTPUT_AND_LOGGING_SPEC.md](HPC_OUTPUT_AND_LOGGING_SPEC.md) |
 
 > **Remember:** Add a new row whenever a task writes a `docs/*_handoff.md` file or registers new HPC/HF artifacts (record SHA-256 checksums, never commit raw weights or hospital data).

@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=vce_mistral24b
-#SBATCH --output=/datastore/khanhnd/vixray/workspaces/HoangNguyen/logs/vce_mistral24b_%j.out
-#SBATCH --error=/datastore/khanhnd/vixray/workspaces/HoangNguyen/logs/vce_mistral24b_%j.err
+#SBATCH --output=/datastore/khanhnd/vixray/results_clinical_eval/logs/judge_mistral24b/vce_mistral24b_%j.out
+#SBATCH --error=/datastore/khanhnd/vixray/results_clinical_eval/logs/judge_mistral24b/vce_mistral24b_%j.err
 #SBATCH --account=uit
 #SBATCH --partition=normal
 #SBATCH --ntasks=1
@@ -13,8 +13,9 @@
 
 # =============================================================================
 # Vi-Clinical-Eval v2.0 | Slot 1 | Judge B: Mistral-Small-24B-Instruct-2501 (AWQ/4-bit)
+# Run `bash jobs/clinical_eval/init_hpc_dirs.sh` once before first `sbatch`.
 # Max 3 concurrent GPU jobs on khanhnd (NO 1-hour sbatch spacing rule).
-# All model weights stay strictly inside $NODE_TMP and are deleted on EXIT.
+# All outputs go strictly under RESULTS_ROOT (outside the Git repo).
 # =============================================================================
 
 set -euo pipefail
@@ -24,16 +25,31 @@ export PYTHONUNBUFFERED=1
 export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
 export OMP_NUM_THREADS="${SLURM_CPUS_TASK:-8}"
-export PYTHONPATH="/datastore/khanhnd/vixray/vi_clinical_eval/src:${PYTHONPATH:-}"
+REPO_ROOT="/datastore/khanhnd/vixray/vi_clinical_eval"
+RESULTS_ROOT="${RESULTS_ROOT:-/datastore/khanhnd/vixray/results_clinical_eval}"
+export PYTHONPATH="${REPO_ROOT}/src:${PYTHONPATH:-}"
 
-MODEL_ID="${JUDGE_MODEL_ID:-Qwen/Mistral-Small-24B-Placeholder}"
-# Set default Hugging Face 4-bit repo or override via: sbatch --export=ALL,JUDGE_MODEL_ID=<repo>
-if [ "$MODEL_ID" = "Qwen/Mistral-Small-24B-Placeholder" ]; then
-    MODEL_ID="casperhansen/mistral-small-24b-instruct-2501-awq"
+SPLIT="${SPLIT:-val}"
+TARGET="${TARGET:-radjudge}"
+ALLOW_FROZEN_TEST="${ALLOW_FROZEN_TEST:-0}"
+
+if [ "$SPLIT" != "val" ] && [ "$SPLIT" != "test" ]; then
+    echo "ERROR: SPLIT must be 'val' or 'test', got '$SPLIT'" >&2
+    exit 1
+fi
+if [ "$SPLIT" = "test" ] && [ "$ALLOW_FROZEN_TEST" != "1" ]; then
+    echo "ERROR: ZERO TEST LEAKAGE GUARD — set ALLOW_FROZEN_TEST=1 only after v2.0-frozen!" >&2
+    exit 1
 fi
 
-INPUT_JSONL="${INPUT_JSONL:-results_clinical_eval/val_viradjudge_160.jsonl}"
-OUTPUT_JSONL="${OUTPUT_JSONL:-results_clinical_eval/tier2_mistral24b_radjudge.jsonl}"
+MODEL_ID="${JUDGE_MODEL_ID:-casperhansen/mistral-small-24b-instruct-2501-awq}"
+if [ "$TARGET" = "radjudge" ]; then
+    DEFAULT_INPUT="${RESULTS_ROOT}/val/radjudge/val_viradjudge_160.jsonl"
+else
+    DEFAULT_INPUT="${RESULTS_ROOT}/${SPLIT}/unified/${TARGET}.jsonl"
+fi
+INPUT_JSONL="${INPUT_JSONL:-$DEFAULT_INPUT}"
+OUTPUT_JSONL="${OUTPUT_JSONL:-${RESULTS_ROOT}/${SPLIT}/tier2_mistral24b/${TARGET}.jsonl}"
 
 ENV_PREFIX="/datastore/khanhnd/miniconda3/envs/qwen35_env"
 export CONDA_PREFIX="$ENV_PREFIX"
@@ -52,6 +68,21 @@ export HF_HOME="$NODE_TMP/hf"
 export HF_HUB_CACHE="$HF_HOME/hub"
 export TORCH_HOME="$NODE_TMP/torch"
 export TRITON_CACHE_DIR="$NODE_TMP/triton"
+
+GIT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+echo "=================================================================="
+echo "[Vi-Clinical-Eval v2.0 | Slot 1 | Judge B Mistral-24B]"
+echo "TIMESTAMP    : $(date -Is)"
+echo "SLURM_JOB_ID : ${SLURM_JOB_ID:-manual}"
+echo "HOSTNAME     : $(hostname)"
+echo "GIT_SHA      : ${GIT_SHA}"
+echo "ENV_PREFIX   : ${ENV_PREFIX}"
+echo "MODEL_ID     : ${MODEL_ID}"
+echo "SPLIT/TARGET : ${SPLIT} / ${TARGET}"
+echo "INPUT_JSONL  : ${INPUT_JSONL}"
+echo "OUTPUT_JSONL : ${OUTPUT_JSONL}"
+echo "NODE_TMP     : ${NODE_TMP}"
+echo "=================================================================="
 
 nvidia-smi
 LOCAL_MODEL_DIR="$NODE_TMP/models/mistral24b"

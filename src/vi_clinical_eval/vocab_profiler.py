@@ -19,6 +19,7 @@ from .vn_rad_normalizer import expand_shared_subject_plus, is_orphan_bullet, spl
 
 HF_DATASET_REPO = "MilitaryHospital175/VNMedical_bv175"
 NON_IMAGE_COLUMNS = ["findings", "impressions", "Ages", "view", "Ghi chú", "Kỹ thuật", "sex"]
+METADATA_COLUMNS = ["Ages", "sex", "view", "Ghi chú", "Kỹ thuật"]
 
 
 def _parse_age(raw: Any) -> int | None:
@@ -59,6 +60,57 @@ def load_text_jsonl_as_records(path: str | Path, split: str) -> list[UnifiedReco
             )
         )
     return records
+
+
+def export_hf_metadata_jsonl(
+    split: str,
+    output_path: str | Path,
+    repo_id: str = HF_DATASET_REPO,
+    max_workers: int = 8,
+    allow_frozen_test: bool = False,
+) -> int:
+    """Export non-image metadata JSONL (Ages/sex/view/Ghi chú/Kỹ thuật) from HF Parquet.
+
+    Enforces Zero Test Leakage: split='test' raises ValueError unless allow_frozen_test=True.
+    """
+    if not allow_frozen_test:
+        assert_no_test_split(split, context="export_metadata (pass --allow-frozen-test after v2.0-frozen)")
+
+    import json  # lazy stdlib import
+    from huggingface_hub import HfFileSystem  # lazy import
+    import pyarrow.parquet as pq  # lazy import
+
+    fs = HfFileSystem()
+    pattern = f"datasets/{repo_id}/data/{split}-*.parquet"
+    shards = sorted(fs.glob(pattern))
+    if not shards:
+        raise FileNotFoundError(f"No Parquet shards matched {pattern}")
+    if not allow_frozen_test:
+        for s in shards:
+            if "/test-" in s:
+                raise ValueError(f"ZERO TEST LEAKAGE VIOLATION: refused to read {s}")
+
+    def _read_shard(shard_path: str) -> list[dict[str, Any]]:
+        with fs.open(shard_path, "rb") as fh:
+            return pq.ParquetFile(fh).read(columns=METADATA_COLUMNS).to_pylist()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
+        raw_rows = [row for sub in ex.map(_read_shard, shards) for row in sub]
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    with out_p.open("w", encoding="utf-8", newline="\n") as f:
+        for i, r in enumerate(raw_rows):
+            rec = {
+                "sample_idx": i,
+                "age": _parse_age(r.get("Ages")),
+                "sex": (r.get("sex") or "").strip(),
+                "view": (r.get("view") or "PA").strip(),
+                "ghi_chu": (r.get("Ghi chú") or "").strip(),
+                "ky_thuat": (r.get("Kỹ thuật") or "").strip(),
+            }
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return len(raw_rows)
 
 
 def load_hf_parquet_text_records(
@@ -103,6 +155,57 @@ def load_hf_parquet_text_records(
             )
         )
     return records
+
+
+def export_hf_metadata_jsonl(
+    split: str,
+    output_path: str | Path,
+    repo_id: str = HF_DATASET_REPO,
+    max_workers: int = 8,
+    allow_frozen_test: bool = False,
+) -> int:
+    """Export non-image metadata JSONL (Ages/sex/view/Ghi chú/Kỹ thuật) from HF Parquet.
+
+    Enforces Zero Test Leakage: split='test' raises ValueError unless allow_frozen_test=True.
+    """
+    if not allow_frozen_test:
+        assert_no_test_split(split, context="export_metadata (pass --allow-frozen-test after v2.0-frozen)")
+
+    import json  # lazy stdlib import
+    from huggingface_hub import HfFileSystem  # lazy import
+    import pyarrow.parquet as pq  # lazy import
+
+    fs = HfFileSystem()
+    pattern = f"datasets/{repo_id}/data/{split}-*.parquet"
+    shards = sorted(fs.glob(pattern))
+    if not shards:
+        raise FileNotFoundError(f"No Parquet shards matched {pattern}")
+    if not allow_frozen_test:
+        for s in shards:
+            if "/test-" in s:
+                raise ValueError(f"ZERO TEST LEAKAGE VIOLATION: refused to read {s}")
+
+    def _read_shard(shard_path: str) -> list[dict[str, Any]]:
+        with fs.open(shard_path, "rb") as fh:
+            return pq.ParquetFile(fh).read(columns=METADATA_COLUMNS).to_pylist()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as ex:
+        raw_rows = [row for sub in ex.map(_read_shard, shards) for row in sub]
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    with out_p.open("w", encoding="utf-8", newline="\n") as f:
+        for i, r in enumerate(raw_rows):
+            rec = {
+                "sample_idx": i,
+                "age": _parse_age(r.get("Ages")),
+                "sex": (r.get("sex") or "").strip(),
+                "view": (r.get("view") or "PA").strip(),
+                "ghi_chu": (r.get("Ghi chú") or "").strip(),
+                "ky_thuat": (r.get("Kỹ thuật") or "").strip(),
+            }
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return len(raw_rows)
 
 
 def profile_corpus(
@@ -292,13 +395,24 @@ def main() -> None:
     src.add_argument("--input", help="Path to unified_prediction.jsonl (train or val)")
     src.add_argument("--from-text-jsonl", help="Path to raw non-image text JSONL (train or val)")
     src.add_argument("--from-hf-parquet", action="store_true", help="Stream non-image Parquet columns from HF")
-    parser.add_argument("--split", default="train", choices=["train", "val"], help="Split for text-jsonl / HF mode")
+    src.add_argument("--export-metadata", action="store_true", help="Export metadata-only JSONL (Ages/sex/view) from HF")
+    parser.add_argument("--split", default="train", choices=["train", "val", "test"], help="Split for text-jsonl / HF mode")
+    parser.add_argument("--allow-frozen-test", action="store_true", help="Required for --export-metadata --split test after v2.0-frozen")
     parser.add_argument("--field", default="impressions", choices=["findings", "impressions"])
     parser.add_argument("--schema", default=str(default_config_dir() / "vixray_clinical_schema.json"))
     parser.add_argument("--typo-map", default=None)
     parser.add_argument("--fics-rules", default=None)
-    parser.add_argument("--output", required=True, help="Output JSON report path")
+    parser.add_argument("--output", required=True, help="Output JSON/JSONL report path")
     args = parser.parse_args()
+
+    if args.export_metadata:
+        n = export_hf_metadata_jsonl(
+            split=args.split,
+            output_path=args.output,
+            allow_frozen_test=args.allow_frozen_test,
+        )
+        print(f"[vocab_profiler] Exported {n} metadata rows (split={args.split}) -> {args.output}")
+        return
 
     if args.from_hf_parquet:
         records = load_hf_parquet_text_records(split=args.split)

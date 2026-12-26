@@ -60,6 +60,6 @@
 - *(Full `py_compile`, `unittest`, `git diff --check` outputs verified right before push.)*
 
 ## 6. Actionable Next Steps
-1. **User / HPC (1 command, CPU only, `< 30s`):** On UIT HPC run `git pull origin main` then `bash jobs/clinical_eval/run_tier1_all_cpu.sh val` to evaluate all 6 Val models (`Qwen3.5-4B` & `InternVL2.5-1B` S1/S2/S3). Optionally pass `val_metadata_540.jsonl` so `Ages`/`sex`/`view=AP` rules activate.
+1. **User / HPC (CPU only, `< 30s`):** On UIT HPC run `git pull origin main`, `bash jobs/clinical_eval/init_hpc_dirs.sh --export-val-meta`, then `bash jobs/clinical_eval/run_tier1_all_cpu.sh val` to evaluate all 6 Val models (`Qwen3.5-4B` & `InternVL2.5-1B` S1/S2/S3). Outputs & logs follow [HPC_OUTPUT_AND_LOGGING_SPEC.md](HPC_OUTPUT_AND_LOGGING_SPEC.md) under `/datastore/khanhnd/vixray/results_clinical_eval/`.
 2. **Người 2 (GPU Slots 1–2):** Proceed with `Mistral-Small-24B-AWQ` + `MedGemma-27B 4-bit` smoke & Gate 1 on `val_viradjudge_160.jsonl` and `val_human_audit_60.csv`.
 3. **Người 3 (GPU Slot 3):** Run `viradjudge_builder.py build` + 3 Diagnostic Probes on Val; collect 3×40-case human audits (`shared_30`) to compute `α`, `blocked τ_b`, and tag **`v2.0-frozen`** before running `run_tier1_all_cpu.sh test <meta> --allow-frozen-test`.
