@@ -1,0 +1,11 @@
+# Enforce LF line endings so scripts edited on Windows never break on Linux UIT HPC
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.toml text eol=lf
+*.csv text eol=lf
+*.pdf binary
+*.png binary
