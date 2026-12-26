@@ -18,15 +18,17 @@ Mỗi thành viên phụ trách **đúng 1 nhánh tài liệu cốt lõi (~5–7
 
 ## Nhánh 2 — Hoàng Nguyên (*LLM-as-a-Judge, Severity Weighting, Bias & Đa ngôn ngữ*)
 
+> Bản tổng hợp đầy đủ & BibTeX đã xác minh DOI: [related_work_branch2.md](related_work_branch2.md) · [references_branch2.bib](references_branch2.bib) (`7/7` entries parse sạch, `6/6` DOI live `OK` qua CrossRef / `doi.org`; `huang2024fineradscore` dùng URL PMLR v252).
+
 | Paper | Venue / Năm | Trạng thái | Điểm cốt lõi & Liên hệ `Vi-Clinical-Eval v2.0` |
 | :--- | :--- | :-: | :--- |
-| **GREEN** (Ostmeier et al.) | EMNLP 2024 | `[ ]` | LLM mở giải thích 6 loại lỗi (`τ ≈ 0.79`) |
-| **FineRadScore** (Huang et al.) | MLHC 2024 | `[ ]` | Chỉnh sửa theo dòng + 4 mức độ nặng |
-| **MRScore** | MICCAI 2024 | `[ ]` | Reward model cho báo cáo y khoa |
-| **RadReason** (Li et al.) | arXiv 2025 | `[ ]` | Tiểu mục + lý giải tường minh (`clinical_reasoning`) |
-| **CRIMSON & MedGemma-CRIMSON** | **MICCAI 2026** | `[ ]` | Bỏ normal boilerplate, 4 bậc `w`, tuổi/chỉ định, `(-1, 1]` |
-| **Self-Preference Bias** (Panickssery et al. + Medical 2025–2026) | NeurIPS 2024+ | `[ ]` | Cơ sở dùng **Cross-Family Panel** & **`Δ_self`** |
-| **Non-English Radiology LLMs Scoping Review** | 2025–2026 | `[ ]` | Khẳng định khoảng trống tiếng Việt & lỗi dịch thuật y khoa |
+| **GREEN** (Ostmeier et al.) | EMNLP 2024 | `[x]` | LLM mở giải thích 6 loại lỗi (`τ ≈ 0.79`) |
+| **FineRadScore** (Huang et al.) | MLHC 2024 | `[x]` | Chỉnh sửa theo dòng + 4 mức độ nặng |
+| **MRScore** | MICCAI 2024 | `[x]` | Reward model cho báo cáo y khoa |
+| **RadReason** (Li et al.) | arXiv 2025 | `[x]` | Tiểu mục + lý giải tường minh (`clinical_reasoning`) |
+| **CRIMSON & MedGemma-CRIMSON** | arXiv 2026 | `[x]` | Bỏ normal boilerplate, 4 bậc `w`, tuổi/chỉ định, `(-1, 1]` |
+| **Self-Preference Bias** (Panickssery et al.) | NeurIPS 2024 | `[x]` | Cơ sở dùng **Cross-Family Panel** & **`Δ_self`** |
+| **Non-English Radiology LLMs Scoping Review** (Ito et al.) | *La radiol. med.* 2026 | `[x]` | Khẳng định khoảng trống tiếng Việt & khung `CLEAR-equity` |
 
 ## Nhánh 3 — Thành Nguyên (*Meta-Eval Benchmarks, Failure Modes & Clinical RLVR/GRPO*)
 
