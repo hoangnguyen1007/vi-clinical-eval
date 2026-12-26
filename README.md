@@ -39,25 +39,14 @@ Bộ công cụ đánh giá lâm sàng **có trọng số nguy kịch & ngữ c�
 $env:PYTHONPATH = "src"
 python -m unittest discover -s tests -v
 
-# 2. Chuyển đổi file dự đoán Val sang unified format (KHÔNG dùng Test trước khi freeze!)
-python -m vi_clinical_eval.loader `
-  --input "..\workspaces\HoangNguyen\results\qwen35_stage2\best_val\predictions.jsonl" `
-  --model qwen35_4b --stage 2 --split val `
-  --output "results_clinical_eval\_tmp_val_s2_unified.jsonl"
+# 2. Chuẩn hóa 6 mốc Val, chấm 8 lượt, tạo Vi-RadJudge và 3 phiếu độc lập
+python -m vi_clinical_eval.prepare_validation --workspaces ../workspaces --results-root ../results_clinical_eval
 
-# 3. Chấm Tầng 1 (< 5 giây / 540 mẫu)
-python -m vi_clinical_eval.tier1_extractor `
-  --input "results_clinical_eval\_tmp_val_s2_unified.jsonl" `
-  --output-dir "results_clinical_eval\_tmp_val_s2_tier1"
-
-# 4. Sinh & chấm bộ đối kháng Vi-RadJudge (160 ca từ Val)
-python -m vi_clinical_eval.viradjudge_builder build `
-  --input "results_clinical_eval\_tmp_val_s2_unified.jsonl" `
-  --output-dir "results_clinical_eval\_tmp_radjudge"
-python -m vi_clinical_eval.viradjudge_builder score-tier1 `
-  --radjudge "results_clinical_eval\_tmp_radjudge\val_viradjudge_160.jsonl" `
-  --output "results_clinical_eval\_tmp_radjudge\validation_gate_report.json"
+# 3. Chạy lại sau khi nhận đủ phiếu và hai Judge. Chưa có dữ liệu thì giữ PENDING.
+python -m vi_clinical_eval.stats_meta_eval --results-root ../results_clinical_eval
 ```
+
+Xem [bàn giao Người 3](docs/handoffs/nguoi3_task1_handoff.md) trước khi chạy trên HPC. Không ghi đè phiếu đã chấm, không gửi CSV/JSONL bệnh án qua Git. Gate 1 của Tầng 1 không thay thế kiểm chuẩn của hai Judge và ba người chấm.
 
 ## Phân Công 3 Vai (`main` Tuyến Tính — Xem [PHAN_CONG_3_NGUOI.md](docs/planning/PHAN_CONG_3_NGUOI.md))
 
