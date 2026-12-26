@@ -34,6 +34,7 @@ TARGET="${TARGET:-qwen35_s3_unified}"
 LIMIT="${LIMIT:-}"
 RESUME="${RESUME:-0}"
 PROMPT_PATH="${PROMPT_PATH:-}"
+LOAD_IN_4BIT="${LOAD_IN_4BIT:-0}"
 ALLOW_FROZEN_TEST="${ALLOW_FROZEN_TEST:-0}"
 
 if [ "$SPLIT" != "val" ] && [ "$SPLIT" != "test" ]; then
@@ -66,6 +67,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Preserve host HF token path BEFORE overriding HF_HOME to empty node scratch
+DEFAULT_TOKEN_PATH="${HF_HOME:-$HOME/.cache/huggingface}/token"
+export HF_TOKEN_PATH="${HF_TOKEN_PATH:-$DEFAULT_TOKEN_PATH}"
+
 export TMPDIR="$NODE_TMP/tmp"
 export HF_HOME="$NODE_TMP/hf"
 export HF_HUB_CACHE="$HF_HOME/hub"
@@ -83,10 +88,15 @@ echo "ENV_PREFIX   : ${ENV_PREFIX}"
 echo "MODEL_ID     : ${MODEL_ID}"
 echo "SPLIT/TARGET : ${SPLIT} / ${TARGET}"
 echo "LIMIT/RESUME : ${LIMIT:-all} / ${RESUME}"
+echo "LOAD_IN_4BIT : ${LOAD_IN_4BIT}"
 echo "INPUT_JSONL  : ${INPUT_JSONL}"
 echo "OUTPUT_JSONL : ${OUTPUT_JSONL}"
 echo "NODE_TMP     : ${NODE_TMP}"
 echo "=================================================================="
+
+if [[ "${MODEL_ID,,}" == *awq* ]]; then
+    echo "WARNING: AWQ models require 'gptqmodel' (currently missing in qwen35_env; only bitsandbytes 0.50.2 is installed). Consider overriding JUDGE_MODEL_ID with a bnb-4bit repo or non-AWQ repo + LOAD_IN_4BIT=1." >&2
+fi
 
 nvidia-smi
 LOCAL_MODEL_DIR="$NODE_TMP/models/qwen27b_awq"
@@ -98,6 +108,9 @@ print("Downloaded Qwen3.5-27B-AWQ control judge to node scratch!")
 EOF
 
 EXTRA_ARGS=()
+if [ "$LOAD_IN_4BIT" = "1" ]; then
+    EXTRA_ARGS+=(--load-in-4bit)
+fi
 if [ -n "$LIMIT" ]; then
     EXTRA_ARGS+=(--limit "$LIMIT")
 fi
