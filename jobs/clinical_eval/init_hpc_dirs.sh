@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Initialize the canonical off-Git UIT HPC directory tree for Vi-Clinical-Eval v2.0.
+# Initialize ONLY the 4 top-level off-Git zones under RESULTS_ROOT.
+# Subfolders inside logs/, val/, and test/ are created on demand by each task/script.
 # Usage:
 #   bash jobs/clinical_eval/init_hpc_dirs.sh
 #   bash jobs/clinical_eval/init_hpc_dirs.sh --export-val-meta
@@ -14,27 +15,10 @@ ENV_PREFIX="${ENV_PREFIX:-/datastore/khanhnd/miniconda3/envs/qwen35_env}"
 EXPORT_VAL_META="${1:-}"
 
 mkdir -p \
-  "${RESULTS_ROOT}/logs/tier1" \
-  "${RESULTS_ROOT}/logs/judge_mistral24b" \
-  "${RESULTS_ROOT}/logs/judge_medgemma27b" \
-  "${RESULTS_ROOT}/logs/judge_qwen27b_ctrl" \
-  "${RESULTS_ROOT}/logs/probes" \
+  "${RESULTS_ROOT}/logs" \
   "${RESULTS_ROOT}/metadata" \
-  "${RESULTS_ROOT}/val/unified" \
-  "${RESULTS_ROOT}/val/tier1" \
-  "${RESULTS_ROOT}/val/radjudge" \
-  "${RESULTS_ROOT}/val/tier2_mistral24b" \
-  "${RESULTS_ROOT}/val/tier2_medgemma27b" \
-  "${RESULTS_ROOT}/val/tier2_qwen27b_ctrl" \
-  "${RESULTS_ROOT}/val/probes" \
-  "${RESULTS_ROOT}/val/meta_eval" \
-  "${RESULTS_ROOT}/test/unified" \
-  "${RESULTS_ROOT}/test/tier1" \
-  "${RESULTS_ROOT}/test/tier2_mistral24b" \
-  "${RESULTS_ROOT}/test/tier2_medgemma27b" \
-  "${RESULTS_ROOT}/test/tier2_qwen27b_ctrl" \
-  "${RESULTS_ROOT}/test/probes" \
-  "${RESULTS_ROOT}/test/final_report/figures"
+  "${RESULTS_ROOT}/val" \
+  "${RESULTS_ROOT}/test"
 
 GIT_SHA="unknown"
 if [[ -d "${REPO_ROOT}/.git" ]]; then
@@ -42,7 +26,7 @@ if [[ -d "${REPO_ROOT}/.git" ]]; then
 fi
 
 echo "=== [init_hpc_dirs] Vi-Clinical-Eval v2.0 ==="
-echo "RESULTS_ROOT : ${RESULTS_ROOT}"
+echo "RESULTS_ROOT : ${RESULTS_ROOT} (logs/, metadata/, val/, test/)"
 echo "REPO_ROOT    : ${REPO_ROOT} (git=${GIT_SHA})"
 echo "ENV_PREFIX   : ${ENV_PREFIX} ($( [[ -x "${ENV_PREFIX}/bin/python" ]] && echo OK || echo MISSING ))"
 
@@ -67,5 +51,5 @@ if [[ "$EXPORT_VAL_META" == "--export-val-meta" ]]; then
     --export-metadata --split val --output "$VAL_META"
 fi
 
-echo "VAL_META     : ${VAL_META} ($( [[ -f "$VAL_META" ]] && echo PRESENT || echo MISSING — run with --export-val-meta inside sbatch/compute node ))"
-echo "Directory tree ready!"
+echo "VAL_META     : ${VAL_META} ($( [[ -f "$VAL_META" ]] && echo PRESENT || echo MISSING — run with --export-val-meta ))"
+echo "Base directories ready! Subfolders will be created on demand by each script."

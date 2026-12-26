@@ -16,7 +16,7 @@ description: >-
 - **NO 1-hour `sbatch` spacing rule:** Always check `squeue -u khanhnd` before submitting; keep total running GPU jobs ≤ 3.
 - **No heavy compute or downloads on login node:** Always run inside `sbatch`.
 - **Separate Conda environment:** Activate `/datastore/khanhnd/miniconda3/envs/qwen35_env`. **NEVER** use the `ribmapx` env and **NEVER** modify or upgrade the shared `vixray_env`.
-- **Canonical Output & Logging Spec:** Always follow [docs/HPC_OUTPUT_AND_LOGGING_SPEC.md](../../../docs/HPC_OUTPUT_AND_LOGGING_SPEC.md) — write all logs and outputs strictly under `/datastore/khanhnd/vixray/results_clinical_eval/{logs/<job_type>,metadata,val,test}/` (outside the Git repo!). Run `bash jobs/clinical_eval/init_hpc_dirs.sh` once before first `sbatch`.
+- **Canonical Output & Logging Spec:** Always follow [docs/HPC_OUTPUT_AND_LOGGING_SPEC.md](../../../docs/HPC_OUTPUT_AND_LOGGING_SPEC.md) — store all logs and outputs strictly under `/datastore/khanhnd/vixray/results_clinical_eval/{logs,metadata,val,test}/` (outside the Git repo; subfolders created on demand by each task, never pre-created empty). Slurm GPU jobs default to `logs/%x_%j.{out,err}`.
 
 ## 2. Three-Zone Storage Safety
 
@@ -24,7 +24,7 @@ description: >-
 | :--- | :--- | :--- | :--- |
 | **Home** | `/home/<user>` | Shell dotfiles only | Conda envs, weights, caches, datasets, logs |
 | **Datastore (Code)** | `/datastore/khanhnd/vixray/vi_clinical_eval` | Git code, configs, `.sh`, small docs/summaries | Raw data, logs, `.jsonl` outputs, HF weights, caches |
-| **Datastore (Results/Logs)** | `/datastore/khanhnd/vixray/results_clinical_eval` | Unified `logs/<job_type>/`, `metadata/`, `val/`, `test/` | Pretrained HF weights, HF dataset caches, downloads |
+| **Datastore (Results/Logs)** | `/datastore/khanhnd/vixray/results_clinical_eval` | `{logs,metadata,val,test}/` (task subfolders created on demand) | Pretrained HF weights, HF dataset caches, downloads |
 | **Node Scratch** | `$SLURM_TMPDIR` (fallback `/tmp`) | **ONLY** place for HF weights, `HF_HOME`, `HF_HUB_CACHE`, `HF_DATASETS_CACHE`, `TORCH_HOME`, `TRITON_CACHE_DIR` | Persistent logs/outputs (deleted on `EXIT`) |
 
 Every Slurm script **MUST** define:

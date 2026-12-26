@@ -23,7 +23,7 @@ git clone https://github.com/hoangnguyen1007/vi-clinical-eval.git vi_clinical_ev
 cd /datastore/khanhnd/vixray/vi_clinical_eval
 git pull origin main
 
-# BẮT BUỘC chạy 1 lần trước khi nộp job: tạo cây thư mục /datastore/khanhnd/vixray/results_clinical_eval/
+# Tạo 4 thư mục gốc (logs/, metadata/, val/, test/) — folder con tự tạo khi mỗi script chạy
 bash jobs/clinical_eval/init_hpc_dirs.sh
 # (Thêm --export-val-meta để xuất val_metadata_540.jsonl bằng non-image HF parquet)
 ```
@@ -31,7 +31,7 @@ bash jobs/clinical_eval/init_hpc_dirs.sh
 **Lưu ý an toàn HPC bắt buộc:**
 - **Chỉ đọc** kết quả cũ tại `/datastore/khanhnd/vixray/workspaces/<Member>/results/...` (không ghi đè, không sửa code train cũ).
 - **Môi trường duy nhất:** `/datastore/khanhnd/miniconda3/envs/qwen35_env` (KHÔNG dùng `ribmapx` env, KHÔNG chạm `vixray_env`).
-- **Mọi log & kết quả** ghi ra **`/datastore/khanhnd/vixray/results_clinical_eval/{logs/<job_type>,metadata,val,test}/`** (ngoài Git repo).
+- **Mọi log & kết quả** ghi ra **`/datastore/khanhnd/vixray/results_clinical_eval/{logs,metadata,val,test}/`** (ngoài Git repo; folder con tự tạo theo từng task, log Slurm mặc định `logs/%x_%j.{out,err}`).
 - **Toàn bộ HF weights / cache** tải vào `$NODE_TMP` (`$SLURM_TMPDIR` / `/tmp`) và xóa sạch khi `EXIT`.
 - **Giới hạn tài khoản `khanhnd`:** Tối đa **3 job GPU chạy song song** trên `--account=uit --partition=normal --gres=gpu:2g.35gb:1`. **Không có luật giãn cách 1 giờ**.
 

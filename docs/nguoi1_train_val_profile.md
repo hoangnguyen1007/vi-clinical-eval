@@ -99,3 +99,20 @@
 | `Unique / Top-1 / Top-3 / JSD` | `9 (1.67%) / 43.15% / 82.22% / 0.0980` | `9 (1.67%) / 43.15% / 82.22% / 0.1101` | Mode collapse nặng |
 
 > **Phát hiện phương pháp luận lớn (`LER` Bias Fix):** Trong `v2.0.0-draft`, `LER = 0.8750` (`21/24`) phát sinh **100% từ `interstitial_lesion`** (`bilateral → none` 20 lần, `left → none` 1 lần) khi `S2` viết ngắn *"Tổn thương phổi kẽ."* mà không lặp *"hai phổi"*. Sau khi gắn `laterality_scope = "diffuse_or_midline"`, `LER` phản ánh trung thực bản chất (`0.0000`, nhưng `ler_denom` chỉ còn `3` vì `S2` hầu như không còn xuất bất kỳ bệnh khu trú có bên trái/phải nào!).
+
+---
+
+## 5. Kết Quả Thực Nghiệm 4 Mốc `Qwen3.5-4B` Tập `Val` (Chạy Trực Tiếp Trên UIT HPC, `GIT_SHA=a52cc9d`)
+
+> **Nguồn:** `/datastore/khanhnd/vixray/results_clinical_eval/val/tier1/tier1_summary_all.json` (`n = 540`, `val_metadata_540.jsonl` đã kích hoạt). *(3 mốc `InternVL2.5-1B` báo `[MISSING]` tại đường dẫn mặc định — sẽ bổ sung khi truyền `INTERNVL_S{1,2,3}_PATH`.)*
+
+| Mốc (`n=540`, Val) | `Vi-CRIMSON` [95% CI] | `T1 Recall` (micro / macro) | `Rare@5%` / `Rare@2%` | `Normal Spec` | `Abn F1` (micro / macro) | `NER` | `LER` (`denom`) | `PCR` (`pred/25`) | `Unique` (`%`) / `Top-1` / `JSD` | `FICS v2.0` (`CR` / `UIR` / `CSOR`) |
+| :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| **`S1 Findings`** | **`0.5020` `[0.4536, 0.5493]`** | **`23.08%` / `13.10%`** | **`19.88%` / `17.29%`** | `0.00%` (`n=3`) | **`0.7459` / `0.3234`** | `10.89%` | `27.91%` (`43`) | **`0.80` (`20/25`)** | `132` (`24.44%`) / `12.22%` / **`0.0157`** | — |
+| **`S3 Findings`** | `0.4193` `[0.3670, 0.4682]` | `15.38%` / `5.78%` | `8.75%` / `6.04%` | `0.00%` (`n=3`) | `0.7176` / `0.2097` | `13.27%` | `24.14%` (`29`) | `0.72` (`18/25`) | **`145` (`26.85%`)** / **`9.63%`** / `0.0340` | `0.9640` (`0.0%` / `0.32%` / `5.69%`) |
+| **`S2 Impressions`** | `0.4542` `[0.4059, 0.4980]` | **`0.00%` / `0.00%`** | `1.36%` / `1.70%` | `0.00%` (`n=4`) | `0.6454` / `0.1057` | `0.00%` | `0.00%` (`3`) | `0.20` (`5/25`) | `9` (`1.67%`) / `43.15%` / `0.1101` | — |
+| **`S3 Impressions`** | **`0.4794` `[0.4304, 0.5228]`** | `16.67%` / `6.25%` | `8.27%` / `5.28%` | `0.00%` (`n=4`) | `0.7083` / `0.2077` | `0.00%` | **`25.00%` (`24`)** | `0.64` (`16/25`) | `87` (`16.11%`) / `30.74%` / `0.0435` | **`0.9640` (`0.0%` / `0.32%` / `5.69%`)** |
+
+### Hai phát hiện đột phá cho Slide & Paper
+1. **Giải mã dứt điểm nghịch lý `S1 vs S3 Findings` (`S3 − S1`):** Dù `S3` có nhiều chuỗi duy nhất hơn (`145` vs `132`, `+13`), `S3 Findings` **thua toàn diện về chất lượng lâm sàng**: `Vi-CRIMSON −0.0827`, `T1 Recall −7.70%`, `Abn F1 Macro −0.1137`, `Rare@5% −11.13%`, `JSD` xấu hơn **`2.17×`** (`0.0340` vs `0.0157`). Đây là bằng chứng cực mạnh ủng hộ **Probe 2 (`S1-Findings → S3-Turn2` Hybrid Cascade)**!
+2. **`S2 vs S3 Impressions` (`S3 − S2`):** `S3` phá vỡ Mode Collapse của `S2` (`Unique: 9 → 87`, `PCR: 0.20 → 0.64`, `JSD: 0.1101 → 0.0435`, `T1 Recall: 0% → 16.67%`, `Vi-CRIMSON: +0.0252`) với **`FICS v2.0 = 0.9640`** (`0%` mâu thuẫn, `0.32%` unsupported, `5.69%` bỏ sót khi tóm tắt). Tuy nhiên `S3 Impressions` vẫn **mù `83.33%` bệnh cấp cứu**, **sai bên `25.00%` (`6/24`)**, **`0%` Normal Specificity**, và lặp Top-1 `30.74%` (`166/540` Test).

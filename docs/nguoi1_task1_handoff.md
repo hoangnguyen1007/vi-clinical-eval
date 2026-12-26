@@ -1,7 +1,7 @@
 # Task Handoff: `nguoi1_task1` — Clinical Core, Ontology, Tier 1 Engine & Related Work Branch 1
 
 - **Owner / Branch:** `Người 1` · `main` (linear history per team decision)
-- **Date / Status:** `2026-12-26` · `DONE_LOCAL_CORE (awaiting 5 HPC Val JSONLs + SyncGate for Test)`
+- **Date / Status:** `2026-12-26` · `DONE_QWEN35_VAL (awaiting InternVL2.5 paths + SyncGate for Test)`
 
 ## 1. Scope Boundaries
 - **Completed (Done):**
@@ -16,8 +16,10 @@
   - Added pure-stdlib batch CPU runner [tier1_batch.py](../src/vi_clinical_eval/tier1_batch.py) + HPC 1-command script [run_tier1_all_cpu.sh](../jobs/clinical_eval/run_tier1_all_cpu.sh) (LF line endings, built-in Zero Test Leakage guard).
   - Achieved **`Vi-RadJudge = 160/160 (100.00%)`** with `viradjudge_builder.py` untouched, **`0` unmatched docs** on Val Impressions & Findings (`540/540`), and **`GT_FICS = 0.9446` (Train) / `0.9453` (Val)**.
   - Produced [nguoi1_train_val_profile.md](nguoi1_train_val_profile.md), [nguoi1_clinical_cases_val.md](nguoi1_clinical_cases_val.md), [related_work_branch1.md](related_work_branch1.md), and DOI-verified [references_branch1.bib](references_branch1.bib) (`8/8` valid, `0` errors, `0` warnings).
-- **Explicitly NOT Done (Blocked on HPC Files / Sync Gate):**
-  - **5 HPC-only Val `predictions.jsonl`** (`Qwen3.5-4B` S1/S3 & `InternVL2.5-1B` S1/S2/S3) are not in local Windows workspace → run `bash jobs/clinical_eval/run_tier1_all_cpu.sh val` on UIT HPC.
+  - Ran full Tier 1 CPU batch on UIT HPC (`GIT_SHA=a52cc9d`, `val_metadata_540.jsonl` active) for all 4 **`Qwen3.5-4B` Val runs** (`S1_fnd`, `S2_imp`, `S3_fnd`, `S3_imp` — `S2_imp` matched local bit-for-bit `0.4542`).
+  - Simplified HPC directory/logging spec in [HPC_OUTPUT_AND_LOGGING_SPEC.md](HPC_OUTPUT_AND_LOGGING_SPEC.md) (4 base zones only, flexible on-demand subfolders, `logs/%x_%j.{out,err}`).
+- **Explicitly NOT Done (Blocked on Missing Paths / Sync Gate):**
+  - **`InternVL2.5-1B` Val `predictions.jsonl`** returned `[MISSING]` at default workspace paths on HPC — pass `INTERNVL_S{1,2,3}_PATH` once located.
   - **`best_test` (`540`) evaluation** intentionally locked until Sync Gate (40-case human audit × 3 members + Người 2 Judge Gate 1) tags **`v2.0-frozen`**.
   - Track 2 (`Vi-RadRM` distillation & PyPI packaging) deferred until after `v2.0-frozen` / `Vi-ReXVal`.
 
@@ -55,7 +57,11 @@
 - `Vi-RadJudge` (160 cases): `PASS=True | overall=1.0000 | min_cat=1.0000 | mono=1.0000 | para=1.0000`
 - `vocab_profiler` (Train 4,320 Imp): `unmatched_docs=36 | explicit_normal=12 | zero_abn=48 | GT_FICS=0.9446 (contra=16, unsup=87, omit=478)`
 - `vocab_profiler` (Val 540 Imp): `unmatched_docs=0 | explicit_normal=4 | zero_abn=4 | GT_FICS=0.9453 (contra=1, unsup=11, omit=65)`
-- `Qwen3.5-4B S2 best_val` (540, real `Ages`/`sex`/`view` = `PA:423, AP:94, LAT:23`): `Vi-CRIMSON=0.4542 [0.4059, 0.4980] | T1_Rec=0.0000 | Rare5=0.0136 | Rare2=0.0170 | NormalSpec=0.0000 (n=4) | AbnF1=0.6454 (macro=0.1057) | NER=0.0000 | LER=0.0000 (den=3) | PCR=0.2000 | JSD=0.1101`
+- `Qwen3.5-4B` **HPC Val 4-run summary** (`n=540`, `val_metadata_540.jsonl` active, `GIT_SHA=a52cc9d`):
+  - `qwen35_s1_fnd`: `Vi-CRIMSON=0.5020 [0.4536, 0.5493] | T1_Rec=0.2308 | Rare5=0.1988 | Rare2=0.1729 | AbnF1=0.7459 (macro=0.3234) | NER=0.1089 | LER=0.2791 (den=43) | PCR=0.8000 | JSD=0.0157`
+  - `qwen35_s3_fnd`: `Vi-CRIMSON=0.4193 [0.3670, 0.4682] | T1_Rec=0.1538 | Rare5=0.0875 | Rare2=0.0604 | AbnF1=0.7176 (macro=0.2097) | NER=0.1327 | LER=0.2414 (den=29) | PCR=0.7200 | JSD=0.0340 | FICS=0.9640`
+  - `qwen35_s2_imp`: `Vi-CRIMSON=0.4542 [0.4059, 0.4980] | T1_Rec=0.0000 | Rare5=0.0136 | Rare2=0.0170 | AbnF1=0.6454 (macro=0.1057) | NER=0.0000 | LER=0.0000 (den=3) | PCR=0.2000 | JSD=0.1101`
+  - `qwen35_s3_imp`: `Vi-CRIMSON=0.4794 [0.4304, 0.5228] | T1_Rec=0.1667 | Rare5=0.0827 | Rare2=0.0528 | AbnF1=0.7083 (macro=0.2077) | NER=0.0000 | LER=0.2500 (den=24) | PCR=0.6400 | JSD=0.0435 | FICS=0.9640`
 - `validate_citations.py --check-dois`: `8/8 valid | 0 errors | 0 warnings | 0 duplicates`
 - *(Full `py_compile`, `unittest`, `git diff --check` outputs verified right before push.)*
 

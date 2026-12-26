@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=vce_mistral24b
-#SBATCH --output=/datastore/khanhnd/vixray/results_clinical_eval/logs/judge_mistral24b/vce_mistral24b_%j.out
-#SBATCH --error=/datastore/khanhnd/vixray/results_clinical_eval/logs/judge_mistral24b/vce_mistral24b_%j.err
+#SBATCH --output=/datastore/khanhnd/vixray/results_clinical_eval/logs/%x_%j.out
+#SBATCH --error=/datastore/khanhnd/vixray/results_clinical_eval/logs/%x_%j.err
 #SBATCH --account=uit
 #SBATCH --partition=normal
 #SBATCH --ntasks=1

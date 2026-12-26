@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=vce_qwen27b_ctrl
-#SBATCH --output=/datastore/khanhnd/vixray/results_clinical_eval/logs/judge_qwen27b_ctrl/vce_qwen27b_ctrl_%j.out
-#SBATCH --error=/datastore/khanhnd/vixray/results_clinical_eval/logs/judge_qwen27b_ctrl/vce_qwen27b_ctrl_%j.err
+#SBATCH --output=/datastore/khanhnd/vixray/results_clinical_eval/logs/%x_%j.out
+#SBATCH --error=/datastore/khanhnd/vixray/results_clinical_eval/logs/%x_%j.err
 #SBATCH --account=uit
 #SBATCH --partition=normal
 #SBATCH --ntasks=1

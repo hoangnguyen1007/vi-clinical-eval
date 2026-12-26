@@ -13,4 +13,23 @@
 | **7** | **`#2` & `#0` & `#42`** · `68 AP / 80 PA / 75 PA` | `#2`: Thoái hóa cột sống cổ `C3→C6`.<br>`#0`: Phổi kẽ + bóng tim to + vôi hóa quai ĐMC.<br>`#42`: Phổi kẽ + **cung động mạch phổi rộng** + quai ĐMC vồng vôi hóa. | `#2`: *phổi kẽ*<br>`#0`/`#42`: *phổi kẽ + vôi hóa ĐMC* | **`-0.6667` / `+0.6000` / `+0.5000`** | `#2`: ca ngoài phổi bị ép thành bệnh lý nhu mô phổi. `#0`: sót `cardiomegaly` (`0.5`). `#42`: kiểm chứng vá dính chuỗi `vồng vôi hóa thành` → giữ cả `aortic_unfolding` + `aortic_calcification`, bắt mất `pulmonary_artery_enlargement`. |
 | **8** | **`#287, #487, #496` & `#535`** | `#287/#487/#496`: *Hiện tại không thấy hình ảnh bất thường trên phim chụp XQ ngực.*<br>`#535` (`83 tuổi`, `Nam`, `PA`): Findings `bóng mờ tim to + rốn phổi tăng đậm rộng` → Imp **`suy tim` + `tổn thương phổi kẽ`**. | `#287/#487/#496`: *phổi kẽ*<br>`#535`: *phổi kẽ + tim to + vồng ĐMC* | **`-0.5000` / `+0.6000`** | **Normal Specificity = `0%`:** toàn bộ ca bình thường tường minh đều bị ảo giác `interstitial_lesion`. **FICS v2.0 hợp lệ (`#535`):** `GT_FICS = 1.0` (`c=0, u=0, o=0`) — không phạt oan tổng hợp chẩn đoán *suy tim*. |
 
-> **Ghi chú đối chiếu `S3`:** Ngay khi pull được `best_val/predictions.jsonl` của `Qwen3.5-4B S1/S3` và `InternVL2.5-1B S1/S2/S3` từ UIT HPC, chỉ cần chạy `bash jobs/clinical_eval/run_tier1_all_cpu.sh val` để xuất thêm cột đối chiếu `S1 vs S3` và `S2 vs S3` cho chính 8 ca này (đồng thời giữ nguyên khóa `best_test` tới khi gắn tag `v2.0-frozen`).
+## Đối Chiếu Chéo 4 Mốc `Qwen3.5-4B` Trên Tập `Val` (HPC Run `a52cc9d`)
+
+| `sample_idx` | `S1_fnd` | `S3_fnd` | `S2_imp` | `S3_imp` | `S3 FICS` | Bệnh còn bị `S3_imp` bỏ sót (so với `S1_fnd`) |
+| :-: | :-: | :-: | :-: | :-: | :-: | :--- |
+| **`#0`** | `-0.286` | `0.500` | `0.600` | `0.500` | `1.000` | `aortic_calcification` *(`S1`: 0 bỏ sót)* |
+| **`#2`** | `-0.857` | `-0.875` | `-0.667` | `-0.875` | `1.000` | `spine_degeneration` |
+| **`#4`** | **`0.500`** | `-0.100` | `0.200` | `0.000` | `1.000` | `mediastinal_widening` |
+| **`#6`** | **`0.429`** | `0.143` | `-0.429` | `-0.429` | `1.000` | `emphysema`, `linear_band_opacity` *(`S1` bắt được `emphysema`!)* |
+| **`#18`** | **`0.500`** | `0.000` | `-0.333` | `0.000` | `1.000` | `interstitial_lesion`, `pulmonary_nodule_mass` |
+| **`#28`** | **`0.818`** | `0.400` | `-0.200` | `0.500` | `1.000` | `pleural_effusion` *(`S1`: 0 bỏ sót!)* |
+| **`#39`** | **`0.333`** | `0.222` | `-0.111` | `0.250` | `1.000` | `atelectasis`, `pneumothorax`, `subcutaneous_emphysema` |
+| **`#42`** | **`0.667`** | `0.000` | `0.500` | `0.125` | `1.000` | `pulmonary_artery_enlargement`, `aortic_calcification` |
+| **`#137`** | `0.182` | `-0.267` | `0.200` | **`-0.429`** | `0.667` | `interstitial_lesion`, `malpositioned_device` *(FICS rớt do bỏ sót!)* |
+| **`#287 / #487 / #496`** | `-1.0 / -0.5 / -1.0` | `-0.5 / -1.0 / -1.0` | `-0.5 / -0.5 / -0.5` | `-0.5 / -1.0 / -0.5` | `1.0 / 0.667 / 0.5` | Cả 4 mốc đều **ảo giác bệnh trên cả 3 ca bình thường!** |
+| **`#419`** | `-0.600` | `-0.500` | `-0.333` | `-0.500` | `1.000` | `subcutaneous_emphysema` |
+| **`#502`** | **`0.292`** | `0.167` | `-0.091` | `0.200` | `1.000` | `consolidation_pneumonia`, `pneumothorax`, `subcutaneous_emphysema`, `acute_fracture` |
+| **`#535`** | `0.143` | `0.600` | `0.600` | `0.600` | `1.000` | `0` bỏ sót (`FICS = 1.0` hợp lệ) |
+
+- **Chi tiết 6 lỗi đảo/lệch bên thật (`LER = 25.00% = 6/24`) ở `S3_imp`:** `cpa_blunting` (`right→bilateral` ×2, `bilateral→left` ×1), `bronchial_thickening_ectasia` (`left→bilateral` ×1), `consolidation_pneumonia` (`right→bilateral` ×1), `pleural_thickening` (`bilateral→left` ×1).
+- **Ghi chú `InternVL2.5-1B`:** Sẵn sàng bổ sung khi truyền `INTERNVL_S{1,2,3}_PATH` vào `run_tier1_all_cpu.sh val` (tuyệt đối giữ khóa `best_test` tới khi tag `v2.0-frozen`).
