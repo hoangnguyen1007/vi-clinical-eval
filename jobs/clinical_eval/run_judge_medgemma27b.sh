@@ -67,6 +67,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Preserve host HF token path BEFORE overriding HF_HOME to empty node scratch
+DEFAULT_TOKEN_PATH="${HF_HOME:-$HOME/.cache/huggingface}/token"
+export HF_TOKEN_PATH="${HF_TOKEN_PATH:-$DEFAULT_TOKEN_PATH}"
+
 export TMPDIR="$NODE_TMP/tmp"
 export HF_HOME="$NODE_TMP/hf"
 export HF_HUB_CACHE="$HF_HOME/hub"
@@ -90,8 +94,8 @@ echo "OUTPUT_JSONL : ${OUTPUT_JSONL}"
 echo "NODE_TMP     : ${NODE_TMP}"
 echo "=================================================================="
 
-if [ -z "${HF_TOKEN:-}" ]; then
-    echo "WARNING: HF_TOKEN is not set — google/medgemma-27b-text-it is gated on Hugging Face and download may fail." >&2
+if [ -z "${HF_TOKEN:-}" ] && [ ! -f "${HF_TOKEN_PATH:-}" ]; then
+    echo "WARNING: Neither HF_TOKEN nor HF_TOKEN_PATH (${HF_TOKEN_PATH:-unset}) is present — google/medgemma-27b-text-it is gated on Hugging Face and download may fail." >&2
 fi
 
 nvidia-smi
