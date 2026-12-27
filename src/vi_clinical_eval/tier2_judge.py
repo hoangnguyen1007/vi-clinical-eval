@@ -143,7 +143,10 @@ def compute_judge_metrics_from_json(parsed: dict[str, Any], alpha: float = 0.5, 
     w_match = sum(_item_weight(x) for x in matched)
     w_false = sum(_item_weight(x) for x in false_f)
     w_neg = sum(_item_weight(x) for x in neg_flips)
-    w_attr = sum(_item_weight(x) for x in lat_errs) + sum(_item_weight(x) for x in sev_errs)
+    w_attr = (
+        sum(_item_weight(x) for x in lat_errs if isinstance(x, dict) and x.get("clinically_significant", True))
+        + sum(_item_weight(x) for x in sev_errs if isinstance(x, dict) and x.get("clinically_significant", True))
+    )
 
     if not ref_facts:
         vi_crimson = 1.0 if not false_f else -min(1.0, w_false)

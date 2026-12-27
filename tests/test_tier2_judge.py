@@ -129,6 +129,18 @@ class TestTier2Judge(unittest.TestCase):
         self.assertLessEqual(m_grp["abn_fact_recall"], 1.0)
         self.assertLessEqual(m_grp["abn_fact_f1"], 1.0)
 
+        # Insignificant severity/extent discrepancy must not penalize Vi-CRIMSON_Judge
+        m_insig = compute_judge_metrics_from_json(
+            {
+                "abnormal_ref_facts": [{"fact_vi": "tù góc sườn hoành phải", "severity": "tier2_actionable"}],
+                "abnormal_pred_facts": [{"fact_vi": "tràn dịch màng phổi phải", "severity": "tier1_urgent"}],
+                "matched_abnormal": [{"ref_fact_vi": "tù góc sườn hoành phải", "pred_fact_vi": "tràn dịch màng phổi phải", "severity": "tier2_actionable"}],
+                "severity_extent_errors": [{"fact_vi": "tràn dịch màng phổi phải", "ref_sev": "tier2_actionable", "pred_sev": "tier1_urgent", "clinically_significant": False}],
+            }
+        )
+        self.assertEqual(m_insig["vi_crimson_judge"], 1.0)
+        self.assertEqual(m_insig["sig_error_count"], 0)
+
     def test_score_tier2_on_radjudge_pass_and_failures(self) -> None:
         cases = [
             {"case_id": "c1", "category": "negation_flip"},

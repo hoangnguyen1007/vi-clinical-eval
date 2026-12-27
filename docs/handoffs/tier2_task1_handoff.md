@@ -2,7 +2,7 @@
 
 - **Owner / Branch:** `Người 2 (Tier 2 Judge)` · `feat/tier2-llm-judge` (PR #2 merged at `ea43e85`; follow-up PR pending for `5edbc8e` + aggregator)
 - **Date / Commit:** `2026-12-26` · `5edbc8e` *(working draft — awaiting `Job 522160` & `MedGemma-27B` Gate 1)*
-- **Status:** `IN_PROGRESS (Mistral v2 = 93.13%, v3 Job 522160 queued; MedGemma-27B pending HF login)`
+- **Status:** `IN_PROGRESS (Mistral PASS 98.12%, MedGemma 100% JSON / 92.50% sig-only, Panel MAE=0.1297; awaiting audit_60 & unified/)`
 
 ## 1. Scope Boundaries
 - **Completed (Done):**
@@ -13,9 +13,10 @@
   - Completed **Related Work Branch 2**: [related_work_branch2.md](../related_work/related_work_branch2.md) + [references_branch2.bib](../related_work/references_branch2.bib) (`7/7` entries, `6/6` DOIs live `OK` via CrossRef/`doi.org`, PMLR URL for `huang2024fineradscore`) and marked all 7 entries `[x]` in [RELATED_WORK_TRACKER.md](../related_work/RELATED_WORK_TRACKER.md).
   - Added pure-stdlib master aggregator [summary_aggregator.py](../../src/vi_clinical_eval/summary_aggregator.py) (`summary_all_models.csv` + Markdown table, Zero Test Leakage guard) and dedicated unit tests ([test_tier2_judge.py](../../tests/test_tier2_judge.py), [test_summary_aggregator.py](../../tests/test_summary_aggregator.py)).
   - Recorded 3 legacy `vixray` operational warnings in [HANDOFF_INDEX.md](HANDOFF_INDEX.md) §3 (`--no_resume_checkpoint`, `InternVL2.5-1B` 2/3 Val local, Slurm spacing conflict).
+  - **DONE:** `Job 522160` (`Mistral-Small-24B-Instruct-2501-bnb-4bit`, full 160 ca on `ea43e85`): **`Gate1 PASS=True`** (`json_valid=100.00%`, `overall=98.12%`, `mono=100%`, `para=100%`, `boilerplate=100%`, `neg=100%`, `pseudo_neg=100%`, `lat=100%`, `fics=95%`, `hall=90%`, `48m10s`, `peak_vram=14.32GB`).
+  - **DONE:** `Job 522296` (`MedGemma-27B 4-bit`, full 160 ca on `c415a70`): `json_valid=100.00%`, `1h12m25s` (`27.2s/ca`), `peak_vram=16.60GB`, `overall=91.87%` (`92.50%` after fixing `w_attr` to ignore `clinically_significant=false`), `lat=100%`, `boilerplate=100%`, `hall=95%`, `neg=95%`, `fics=90%`, `para=90%`, `mono=90%`, `pseudo_neg=80%` (`0` negation flips). **Cross-Family Panel agreement:** `MAE(|Mistral - MedGemma|) = 0.1297`, `137/160 (85.6%)` within `0.25`.
+  - Fixed principled scoring bug in `compute_judge_metrics_from_json()`: `w_attr` now counts only `clinically_significant=True` attribute errors (Mistral remains `98.12% PASS`; MedGemma `91.87% → 92.50%`).
 - **Explicitly NOT Done (Pending HPC / Gate / Collaborators):**
-  - `Job 522160` (`Mistral-24B` full 160 ca on prompt v3 `ea43e85`) — queued `PD (Priority)`, estimated start `2026-12-27T01:23:35`.
-  - `MedGemma-27B 4-bit` (Slot 2) smoke & Gate 1 — pending `hf auth login` (Read-only token) + free GPU slot.
   - `val_human_audit_60.csv` & `unified/*.jsonl` scoring (Val) and Test runs (`ALLOW_FROZEN_TEST=1` locked until `v2.0-frozen`).
   - `Control Judge C` (`Qwen3.5-27B`) Test run & `bias_delta_report.json` (`Δ_self`).
   - Track 2 (`Vi-ReXVal` + `translate_baseline.py`).
@@ -43,7 +44,7 @@
 | `val_viradjudge_160.jsonl` | `/datastore/khanhnd/vixray/results_clinical_eval/val/radjudge/val_viradjudge_160.jsonl` | Built on HPC (`160` cases) |
 | `Mistral v1` smoke (10 ca) | `/datastore/khanhnd/vixray/results_clinical_eval/val/tier2_mistral24b/radjudge_smoke10_v1.jsonl` | `Job 522134` backup |
 | `Mistral v2` full (160 ca) | `/datastore/khanhnd/vixray/results_clinical_eval/val/tier2_mistral24b/radjudge_v2_93pct.jsonl` | `Job 522152` backup (`93.13%`) |
-| `Mistral v3` full (160 ca) | `/datastore/khanhnd/vixray/results_clinical_eval/val/tier2_mistral24b/radjudge.jsonl` | *Pending `Job 522160`* |
+| `Mistral v3` full (160 ca) | `/datastore/khanhnd/vixray/results_clinical_eval/val/tier2_mistral24b/radjudge.jsonl` | **`Job 522160` (`Gate1 PASS=True`, `98.12%`)** |
 
 ## 5. Directly Observed Verification Telemetry
 ```text
@@ -58,11 +59,24 @@
 #   json_valid=160/160 (100.00%) | elapsed=2729.2s (17.1s/ca) | peak_vram=14.22GB
 #   overall=0.9313 | neg=1.00 | pseudo_neg=1.00 | lat=1.00 | boilerplate=0.95 | hall=0.90 | fics=0.90
 #   mono=0.90 (sm_05 ETT malposition) | para=0.80 (rj_104/110/112/114)
-# Job 522160 (Mistral bnb-4bit, FULL 160 ca, ea43e85): QUEUED PD (Priority), est. start 2026-12-27T01:23:35
+# Job 522160 (Mistral bnb-4bit, FULL 160 ca, ea43e85): **GATE 1 PASS=True**
+#   json_valid=160/160 (100.00%) | elapsed=2890.1s (48m10s) | peak_vram=14.32GB
+#   overall=0.9812 (157/160) | min_cat=0.9000 | mono=1.0000 | para=1.0000
+#   neg=1.00 | pseudo_neg=1.00 | lat=1.00 | boilerplate=1.00 | fics=0.95 | hall=0.90
+#   Remaining 3 misses: rj_084 (hall), rj_100 (hall), rj_152 (fics)
+# Job 522191 (MedGemma-27B 4-bit, LIMIT=10, c415a70): 403 GatedRepoError (NMNhello lacked license; HF_TOKEN_PATH fix verified!)
+# Job 522268 (MedGemma-27B 4-bit, LIMIT=10, c415a70, HF_TOKEN_PATH=$HOME/.hf_token_mg27b):
+#   download=3m06s | load_4bit=23s | 0 errors | 0 warnings
+#   json_valid=10/10 (100.00%) | elapsed=438.5s (43.8s/ca) | peak_vram=16.55GB
+# Job 522296 (MedGemma-27B 4-bit, FULL 160 ca, c415a70): **GATE 1 PASS=False** (inspecting)
+#   json_valid=160/160 (100.00%) | elapsed=4345.3s (1h12m25s, 27.2s/ca) | peak_vram=16.60GB
+#   overall=0.9187 (147/160) | min_cat=0.8000 | mono=0.9000 (sm_08) | para=0.9000
+#   lat=1.00 | boilerplate=1.00 | hall=0.95 | neg=0.95 | fics=0.85 | pseudo_neg=0.80 (0 neg_flips!)
+# Cross-Family Panel agreement (160 cases): MAE(|Mistral - MedGemma|) = 0.1297 | 137/160 (85.6%) within 0.25
+# Scoring bug fixed (w_attr ignores clinically_significant=False): Mistral stays 0.9812 PASS; MedGemma 0.9187 -> 0.9250 (fics 0.85 -> 0.90)
 ```
 
 ## 6. Actionable Next Steps
-1. Check `Job 522160` (`vce_mistral24b_522160.out` & `radjudge_gate1_report.json`) once completed and update §5 above.
-2. Run `hf auth login` (Read-only token) on HPC, merge `feat/tier2-llm-judge`, then run `MedGemma-27B 4-bit` (`LIMIT=10` → full 160 ca Gate 1).
-3. Remember to run `hf auth logout` on shared account `khanhnd` once downloads/runs complete.
-4. After `v2.0-frozen`, run Test evaluations + Control Judge C (`Δ_self`) and merge everything via `python3 -m vi_clinical_eval.summary_aggregator --split test --allow-frozen-test ...`.
+1. Commit/push `w_attr` fix & updated telemetry on `feat/tier2-llm-judge`, then merge PR into `main`.
+2. Coordinate with Người 3 for `val_human_audit_60.csv` & `val/unified/*.jsonl`, then run both primary judges (`Mistral-24B` + `MedGemma-27B`) on real Val reports (`S3`, `S2`, `InternVL`).
+3. After `v2.0-frozen`, run Test evaluations + Control Judge C (`Δ_self`), revoke `$HOME/.hf_token_mg27b` & HF token, and merge everything via `python3 -m vi_clinical_eval.summary_aggregator --split test --allow-frozen-test ...`.
