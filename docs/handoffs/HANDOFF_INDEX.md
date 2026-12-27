@@ -15,6 +15,7 @@ Central registry of completed milestones, active tasks, dependencies, and off-Gi
 | **`Track2-ViReXVal`** | Hoang Lead | `feat/hoang-tier2` | `PLANNED` | `TestRun-Frozen` | 100–150 cases × 2–3 BV175 radiologists + `Translate-to-EN` (`MedGemma-CRIMSON-4B`/`GREEN`/`RaTEScore`) | Gold `blocked τ_b` |
 | **`Track2-ViRadRM`** | Quoc Lead | `feat/quoc-tier1` | `PLANNED` | `Track2-ViReXVal` | Distilled `ViHealthBERT` / `MedGemma-4B-LoRA` reward model + PyPI `vi-clinical-eval` | `<5s/540` anti-typo RM |
 | **`Track2-ViRadR1`** | Thanh Lead | `feat/thanh-probes` | `PLANNED` | `Track2-ViRadRM` | Severity-GRPO / Clinical-DPO initialized from **`S3 epoch 5` (`val_loss=0.1641`)** | Breaks Mode Collapse |
+| **`Plan-Codex-2`** | V3 study design and paired Val analysis | `main` | `READY_FOR_REVIEW` | `T1-Nguoi1` | [V3](../planning/VI_CLINICAL_EVAL_PLAN_V3.md) · [Evidence](../reports/codex_doi_chieu_v3.md) · [Handoff](codex_task2_handoff.md) | 540 paired cases. Weighting resolved 28 ties in rc1. T2 handoff reports 522152 below thresholds. 522160 and T3 live status unverified. No Test access. |
 
 ## 2. Canonical Off-Git HPC Artifact Registry (Read-Only Baselines)
 
@@ -27,6 +28,7 @@ Central registry of completed milestones, active tasks, dependencies, and off-Gi
 | **Shared Python Env** | `/datastore/khanhnd/miniconda3/envs/qwen35_env` | Dedicated Qwen3.5/Judge env (NEVER use `ribmapx` env or touch `vixray_env`) |
 | **Eval Repo Root (HPC)** | `/datastore/khanhnd/vixray/vi_clinical_eval` | Clone of this Git repository (code/docs/configs ONLY) |
 | **Unified Output & Log Root** | `/datastore/khanhnd/vixray/results_clinical_eval` | Off-Git `{logs,metadata,val,test}/` (flexible subfolders on demand) per [HPC_OUTPUT_AND_LOGGING_SPEC.md](../specs/HPC_OUTPUT_AND_LOGGING_SPEC.md) |
+| **V3 planning and Val feasibility** | [Plan PDF](../planning/VI_CLINICAL_EVAL_PLAN_V3.pdf) · [Paired analysis](../reports/codex_doi_chieu_v3.md) | [Checksums of the two local Val rc1 inputs](codex_task2_handoff.md). No new HPC output or freeze tag. |
 
 > **Remember:** Add a new row whenever a task writes a `docs/handoffs/*_handoff.md` file or registers new HPC/HF artifacts (record SHA-256 checksums, never commit raw weights or hospital data).
 

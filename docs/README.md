@@ -1,11 +1,14 @@
 # Bản Đồ Tài Liệu (`docs/README.md`)
 
+**Đọc trước cho vòng tiếp theo** · [Kế hoạch V3 và phân công ba người](planning/VI_CLINICAL_EVAL_PLAN_V3.md) · [Bản PDF 4 trang](planning/VI_CLINICAL_EVAL_PLAN_V3.pdf) · [Đối chiếu các nhận xét và phân tích Val](reports/codex_doi_chieu_v3.md). V2 giữ lại để truy vết kết quả rc1.
+
 > **Quy tắc cứng cho mọi thành viên & AI agent:** **KHÔNG** tạo file tài liệu mới nằm rời trực tiếp ở gốc `docs/`. Mọi tài liệu mới **bắt buộc** đặt đúng vào 1 trong 5 thư mục con dưới đây.
 
 ```text
 docs/
 ├── README.md                  # File này — bản đồ thư mục & quy ước lưu docs
 ├── planning/                  # Kế hoạch tổng thể & phân công 3 vai
+│   ├── VI_CLINICAL_EVAL_PLAN_V3.{md,pdf}
 │   ├── VI_CLINICAL_EVAL_PLAN_V2.{md,pdf}
 │   └── PHAN_CONG_3_NGUOI.{md,pdf}
 ├── specs/                     # Quy chuẩn kỹ thuật, giao ước dữ liệu, HPC & chấm tay
@@ -16,8 +19,10 @@ docs/
 ├── handoffs/                  # Biên bản bàn giao giữa các task / AI agent / thành viên
 │   ├── HANDOFF_INDEX.md
 │   ├── HANDOFF_TEMPLATE.md
+│   ├── codex_task2_handoff.md
 │   └── nguoi1_task1_handoff.md
 ├── reports/                   # Báo cáo thực nghiệm, hồ sơ dữ liệu & ca lỗi lâm sàng
+│   ├── codex_doi_chieu_v3.md
 │   ├── nguoi1_train_val_profile.md
 │   └── nguoi1_clinical_cases_val.md
 └── related_work/              # Tổng quan tài liệu (3 nhánh) & BibTeX đã kiểm chứng DOI
